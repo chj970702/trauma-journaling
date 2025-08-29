@@ -1,6 +1,6 @@
 package com.deeplink.trauma_journaling.biz.controller.login
 
-import com.deeplink.trauma_journaling.biz.service.login.LoginSVC
+import com.deeplink.trauma_journaling.biz.service.user.LoginSVC
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.web.bind.annotation.GetMapping
@@ -23,6 +23,6 @@ class LoginCTR (
     }
     @GetMapping("/")
     fun home(): String = """
-        <a href="/oauth2/authorization/google">Login with Google</a>
+        <a href="/oauth2/authorization/google">구글 로그인</a>
     """.trimIndent()
 }

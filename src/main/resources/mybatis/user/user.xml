@@ -2,8 +2,47 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.deeplink.trauma_journaling.biz.mapper.user.UserMapper">
+    <resultMap id="User" type="UserVO">
+        <id     column="SEQ"            property="seq"          javaType="int"/>
+        <result column="PROVIDER"       property="provider"     javaType="string"/>
+        <result column="PROVIDER_ID"    property="providerId"   javaType="string"/>
+        <result column="EMAIL"          property="email"        javaType="string"/>
+        <result column="PW"             property="pw"           javaType="string"/>
+        <result column="PW_SALT"        property="pwSalt"       javaType="string"/>
+        <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
+        <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
+    </resultMap>
+
     <select id="count" resultType="int">
         SELECT  COUNT(*)
         FROM    USERS
     </select>
+    <select id="findByEmail" resultMap="User">
+        SELECT  *
+        FROM    USERS u
+        WHERE   EMAIL = #{email}
+    </select>
+    <insert id="insert" parameterType="UserVO">
+        INSERT INTO USERS
+            (PROVIDER,
+             PROVIDER_ID,
+             EMAIL,
+             PW,
+             PW_SALT,
+             CREATE_DATE
+            )
+        VALUES
+            (#{provider},
+             #{providerId},
+             #{email},
+             #{pw},
+             #{pwSalt},
+             NOW()
+            )
+    </insert>
+    <update id="updateLastLogin" parameterType="UserVO">
+        UPDATE  USERS
+        SET     LAST_LOGIN_DATE = NOW()
+        WHERE   SEQ = #{seq}
+    </update>
 </mapper>

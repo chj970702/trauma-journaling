@@ -8,7 +8,8 @@ services:
       POSTGRES_USER: hyukjin
       POSTGRES_PASSWORD: 1234
       POSTGRES_DB: trauma_local
-      TZ: Asia/Seoul
+      TZ: Asia/Seoul              # 컨테이너 OS 타임존
+      PGTZ: Asia/Seoul            # DB 타임존
     ports:
       - "5432:5432"
     volumes:

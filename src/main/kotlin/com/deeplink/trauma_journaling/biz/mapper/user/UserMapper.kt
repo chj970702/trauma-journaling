@@ -6,5 +6,6 @@ import org.apache.ibatis.annotations.Mapper
 
 @Mapper
 interface UserMapper : DefaultMapper<UserVO> {
-
+    fun findByEmail(email: String): UserVO
+    fun updateLastLogin(user: UserVO): Int
 }
