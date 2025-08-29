@@ -1,0 +1,27 @@
+CREATE TABLE USERS
+(
+    SEQ         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ID          VARCHAR(100)    NOT NULL,
+    PW          VARCHAR(255)    NOT NULL,
+    PW_SALT     VARCHAR(255)    NOT NULL,
+    NAME        VARCHAR(100)    NOT NULL,
+    EMAIL       VARCHAR(100)    NOT NULL,
+    PHONE       VARCHAR(50)     NOT NULL,
+    CREATE_DATE TIMESTAMP       NOT NULL DEFAULT now(),
+    UPDATE_DATE TIMESTAMP       NOT NULL DEFAULT now()
+);
+
+-- 인덱스 결정 필요
+
+COMMENT ON TABLE  USERS                 IS '서비스 사용자 계정';
+COMMENT ON COLUMN USERS.SEQ             IS '일련번호';
+COMMENT ON COLUMN USERS.ID              IS '사용자 아이디';
+COMMENT ON COLUMN USERS.PW              IS '사용자 비밀번호';
+COMMENT ON COLUMN USERS.PW_SALT         IS '사용자 비밀번호 솔트값';
+COMMENT ON COLUMN USERS.NAME            IS '사용자 이름';
+COMMENT ON COLUMN USERS.EMAIL           IS '사용자 이메일';
+COMMENT ON COLUMN USERS.PHONE           IS '사용자 휴대폰 번호';
+COMMENT ON COLUMN USERS.CREATE_DATE     IS '계정 최초 생성일';
+COMMENT ON COLUMN USERS.UPDATE_DATE     IS '계정 최종 수정일';
+
+DROP TABLE USERS;

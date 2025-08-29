@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/trauma_local
+    username: hyukjin
+    password: 1234
+    driver-class-name: org.postgresql.Driver
+  mybatis:
+    mapper-locations: classpath*:mybatis/**/*.xml
+    configuration:
+      map-underscore-to-camel-case: true
+  application:
+    name: trauma_journaling
+  security:
+    oauth2:
+      client:
+        registration:
+          # google
+          google:
+            client-id: YOUR_GOOGLE_CLIENT_ID
+            client-secret: YOUR_GOOGLE_CLIENT_SECRET
+            scope: email, profile
+
+

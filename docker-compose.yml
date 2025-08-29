@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16
+    container_name: trauma-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: hyukjin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: trauma_local
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_trauma:/var/lib/postgresql/data
+
+volumes:
+  pgdata_trauma:
