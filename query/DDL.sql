@@ -6,7 +6,7 @@ CREATE TABLE USERS
     SEQ                 INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     PROVIDER            VARCHAR(20),
     PROVIDER_ID         VARCHAR(128),
-    EMAIL               VARCHAR(128)    NOT NULL,
+    EMAIL               VARCHAR(128),
     PW                  VARCHAR(255),
     PW_SALT             VARCHAR(255),
     LAST_LOGIN_DATE     TIMESTAMP,
@@ -18,7 +18,7 @@ CREATE TABLE USERS
 
 COMMENT ON TABLE  USERS                 IS '서비스 사용자 계정';
 COMMENT ON COLUMN USERS.SEQ             IS '일련번호';
-COMMENT ON COLUMN USERS.PROVIDER        IS '사용자 인증 제공자 (GOOGLE/KAKAO/NAVER/LOCAL)';
+COMMENT ON COLUMN USERS.PROVIDER        IS '사용자 인증 제공자 (google/kakao/naver/local)';
 COMMENT ON COLUMN USERS.PROVIDER_ID     IS '사용자 고유 식별자 (oauth/uuid)';
 COMMENT ON COLUMN USERS.EMAIL           IS '사용자 이메일';
 COMMENT ON COLUMN USERS.PW              IS '사용자 비밀번호';

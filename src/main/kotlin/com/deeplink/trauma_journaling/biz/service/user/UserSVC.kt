@@ -11,7 +11,7 @@ class UserSVC(
        private val userMapper: UserMapper
 ) {
     @Transactional(readOnly = true)
-    fun findByEmail(email: String): UserVO? = userMapper.findByEmail(email)
+    fun findByEmail(email: String?): UserVO? = userMapper.findByEmail(email)
 
     fun insert(user: UserVO) = userMapper.insert(user)
 

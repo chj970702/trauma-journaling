@@ -1,14 +1,18 @@
 package com.deeplink.trauma_journaling.config
 
 import com.deeplink.trauma_journaling.biz.service.user.CustomOAuth2UserSVC
+import com.deeplink.trauma_journaling.biz.service.user.LoginSVC
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken
+import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.security.web.SecurityFilterChain
 
 @Configuration
 class SecurityConfig(
-        private val customOAuth2UserSVC: CustomOAuth2UserSVC
+        private val customOAuth2UserSVC: CustomOAuth2UserSVC,
+        private val loginSVC: LoginSVC
 ) {
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain =
@@ -16,22 +20,23 @@ class SecurityConfig(
             // API만 쓸 거면 CSRF 꺼도 됨(폼 없으면)
             .csrf { it.disable() }
             .authorizeHttpRequests {
-                it.requestMatchers("/", "/oauth2/**").permitAll()
+                it.requestMatchers("/", "/me", "/oauth2/**").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2Login { oauth ->
-                 oauth.userInfoEndpoint { endpoint ->
-                     endpoint.userService (customOAuth2UserSVC)
-                 }
-                // CustomOAuth2UserSVC의 loadUser 이후
+                oauth.userInfoEndpoint { endpoint -> endpoint.userService (customOAuth2UserSVC) }
                 oauth.successHandler {req, res, auth ->
-                    val user  = auth.principal as org.springframework.security.oauth2.core.user.OAuth2User
-                    val email = user.getAttribute<String>("email")!!    // non-null expression
-                    // TODO: email값으로 jwt 작업 필요 (cookie내부)
+                    val token = auth as OAuth2AuthenticationToken
+                    val user  = auth.principal as OAuth2User
+                    val regId = token.authorizedClientRegistrationId;
+
+                    val response = loginSVC.save(regId, user);
+
+                    // TODO: email값으로 jwt 작업 필요 (cookie내부) || Session 저장
                     val jwt = "123"
                     res.status      = 200;
                     res.contentType = "application/json;charset=UTF-8"
-                    res.writer.write("""{"ok":true}""")
+                    res.writer.write(response)
                 }
                 oauth.failureHandler {req, res, ex ->
                     res.status = 401

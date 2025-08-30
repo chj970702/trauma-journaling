@@ -29,6 +29,7 @@
              EMAIL,
              PW,
              PW_SALT,
+             LAST_LOGIN_DATE,
              CREATE_DATE
             )
         VALUES
@@ -37,6 +38,7 @@
              #{email},
              #{pw},
              #{pwSalt},
+             NOW(),
              NOW()
             )
     </insert>
