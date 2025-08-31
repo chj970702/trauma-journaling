@@ -1,9 +1,9 @@
-package com.deeplink.trauma_journaling.biz.mapper
+package com.deeplink.trauma_journaling.biz.dao
 
 import org.apache.ibatis.annotations.Mapper
 
 @Mapper
-interface DefaultMapper<T> {
+interface DefaultDAO<T> {
     fun count(search: T): Int
     fun findOne(search: T): T
     fun findOneBySeq(seq: Int): T

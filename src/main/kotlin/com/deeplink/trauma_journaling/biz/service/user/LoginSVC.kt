@@ -1,14 +1,13 @@
 package com.deeplink.trauma_journaling.biz.service.user
 
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
-import com.deeplink.trauma_journaling.biz.mapper.user.UserMapper
 import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class LoginSVC(
-    private val userSVC:    UserSVC
+    private val userSVC: UserSVC
 ) {
     @Transactional(rollbackFor = [Exception::class])
     fun save(regId: String, user: OAuth2User): String {
@@ -25,9 +24,9 @@ class LoginSVC(
             else     -> null
         }
 
-        val exist = userSVC.findByEmail(email);
-        if (exist != null) {
-            userSVC.updateLastLogin(exist)
+        val exist = userSVC.hasUser(email)
+        if (exist) {
+            userSVC.updateLastLogin(email)
         } else {
             val newUser = UserVO(provider = regId, providerId = providerId, email = email)
             userSVC.insert(newUser)

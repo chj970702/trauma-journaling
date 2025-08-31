@@ -4,6 +4,7 @@ import com.deeplink.trauma_journaling.biz.service.user.CustomOAuth2UserSVC
 import com.deeplink.trauma_journaling.biz.service.user.LoginSVC
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken
 import org.springframework.security.oauth2.core.user.OAuth2User
@@ -17,10 +18,11 @@ class SecurityConfig(
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain =
         http
-            // API만 쓸 거면 CSRF 꺼도 됨(폼 없으면)
-            .csrf { it.disable() }
+            .csrf { it.disable() }      // API만 쓸 거면 CSRF 꺼도 됨(폼 없으면)
+            .formLogin { it.disable() } // 폼 로그인 미사용
             .authorizeHttpRequests {
                 it.requestMatchers("/", "/me", "/oauth2/**").permitAll()
+                it.requestMatchers(HttpMethod.POST, "/sign-up").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2Login { oauth ->
