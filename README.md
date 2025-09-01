@@ -1,5 +1,9 @@
 # 프로젝트 실행 방법
 
+# 환경
+- **JDK**: 17
+- **Kotlin**: 1.9
+- **Spring Boot**: 3.5
 ## 서버 실행 환경
 - **Active Profile**: `local`
 - **서버 주소**: `http://localhost:80`
@@ -11,8 +15,8 @@
     - 예) `http://localhost/oauth2/authorization/google`
 
 ## API 문서
-GraphQL API 문서는 서버 실행 시 자동으로 생성됩니다.
-아래 주소로 접속하면 스키마 및 쿼리를 확인할 수 있습니다:
+GraphQL API 문서는 서버 실행 시 자동으로 생성됩니다.  
+아래 주소로 접속하면 스키마 및 쿼리를 확인할 수 있습니다  
 `http://localhost/graphiql`
 
 ## 데이터베이스 실행 (Docker Compose)
@@ -23,3 +27,6 @@ GraphQL API 문서는 서버 실행 시 자동으로 생성됩니다.
 
 ### 2. PostgreSQL 컨테이너 실행
 `docker-compose.yml`이 있는 디렉토리에서 아래 명령어 실행:
+
+```bash
+docker-compose up -d
