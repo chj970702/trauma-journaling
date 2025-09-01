@@ -13,6 +13,8 @@
 3. 프론트엔드에서는 API 호출 시 이 주소를 사용
     - 예) `http://localhost/graphql`
     - 예) `http://localhost/oauth2/authorization/google`
+    - 예) `http://localhost/oauth2/authorization/naver`
+    - 예) `http://localhost/oauth2/authorization/kakao`
 
 ## API 문서
 GraphQL API 문서는 서버 실행 시 자동으로 생성됩니다.  
