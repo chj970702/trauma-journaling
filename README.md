@@ -10,6 +10,11 @@
     - 예) `http://localhost/graphql`
     - 예) `http://localhost/oauth2/authorization/google`
 
+## API 문서
+GraphQL API 문서는 서버 실행 시 자동으로 생성됩니다.
+아래 주소로 접속하면 스키마 및 쿼리를 확인할 수 있습니다:
+`http://localhost/graphiql`
+
 ## 데이터베이스 실행 (Docker Compose)
 현재 퍼블릭 서버 DB가 없기 때문에, 로컬 개발 환경에서는 **Docker Compose로 PostgreSQL을 실행**
 
