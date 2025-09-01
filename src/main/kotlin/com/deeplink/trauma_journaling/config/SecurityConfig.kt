@@ -25,6 +25,8 @@ class SecurityConfig(
             .authorizeHttpRequests {
                 it.requestMatchers("/", "/me", "/oauth2/**").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/sign-up").permitAll()
+                it.requestMatchers("/playground").permitAll()
+                it.requestMatchers("/graphiql").permitAll()
                 it.requestMatchers("/graphql").permitAll()
                 it.anyRequest().authenticated()
             }

@@ -20,17 +20,21 @@ repositories {
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-graphql")
+	// Spring
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
+	implementation("org.springframework.boot:spring-boot-starter-aop")
 
 	// DB
 	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
 	implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")
 	implementation("org.springframework.boot:spring-boot-starter-jdbc")
 	runtimeOnly("org.postgresql:postgresql:42.7.4")
+
+	implementation("com.graphql-java-kickstart:graphiql-spring-boot-starter:11.1.0")
+	implementation("org.springframework.boot:spring-boot-starter-graphql")
 
 	// Social Login
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")

@@ -3,18 +3,15 @@ schema {
     mutation: Mutation
 }
 
+# Read
 type Query {
-    # 사용자/게시글 조회 예시
-    me: User
-    post(id: ID!): Post
-    posts(first: Int = 20, after: String, filter: PostFilter): PostConnection!
+    ping: String!    # "ok" 같은 문자열 반환
 }
 
+# Write
 type Mutation {
     # 회원가입
     signUp(input: SignUpRequest!): SignupPayload!
-
-    # 글쓰기 관련
 }
 
 "회원가입 입력"
@@ -29,42 +26,3 @@ type SignupPayload {
     success: Boolean!
     message: String!
 }
-
-# ===== 게시글 타입/커넥션 (Relay 스타일) =====
-type Post {
-    id: ID!
-    title: String!
-    content: String!
-    author: User!
-    createdAt: String!
-    updatedAt: String!
-}
-
-type User {
-    id: ID!
-    email: String!
-}
-
-input PostFilter {
-    keyword: String
-    authorId: ID
-}
-
-type PostConnection {
-    edges: [PostEdge!]!
-    pageInfo: PageInfo!
-}
-
-type PostEdge {
-    cursor: String!
-    node: Post!
-}
-
-type PageInfo {
-    hasNextPage: Boolean!
-    endCursor: String
-}
-
-"게시글 생성/수정 입력"
-input CreatePostInput { title: String!, content: String! }
-input UpdatePostInput { id: ID!, title: String, content: String }
