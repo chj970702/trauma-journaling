@@ -11,7 +11,6 @@ data class UserVO(
         var providerId: String? = null,         // 인증 고유 식별자
         var email: String? = null,              // 이메일
         var pw: String? = null,                 // 사용자 암호
-        var pwSalt: String? = null,             // 사용자 암호 해싱 (다른 암호화 쓸수도?)
         override var seq: Int? = null,
         override var createDate: Date? = null,
         override var updateDate: Date? = null

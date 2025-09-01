@@ -9,6 +9,10 @@ data class ApiError(
         val msg: String,
         val success: Boolean = false
 )
+
+/**
+ *  REST API용 exception 핸들링
+ */
 @ControllerAdvice
 class GlobalExceptionHandler {
     

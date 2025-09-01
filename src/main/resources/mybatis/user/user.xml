@@ -8,7 +8,6 @@
         <result column="PROVIDER_ID"    property="providerId"   javaType="string"/>
         <result column="EMAIL"          property="email"        javaType="string"/>
         <result column="PW"             property="pw"           javaType="string"/>
-        <result column="PW_SALT"        property="pwSalt"       javaType="string"/>
         <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
         <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
     </resultMap>
@@ -28,7 +27,6 @@
              PROVIDER_ID,
              EMAIL,
              PW,
-             PW_SALT,
              LAST_LOGIN_DATE,
              CREATE_DATE
             )
@@ -37,7 +35,6 @@
              #{providerId},
              #{email},
              #{pw},
-             #{pwSalt},
              NOW(),
              NOW()
             )

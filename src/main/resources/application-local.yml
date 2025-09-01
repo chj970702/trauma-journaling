@@ -5,6 +5,10 @@ spring:
   application:
     name: trauma_journaling
 
+  graphql:
+    graphiql:
+      enabled: true
+
   datasource:
     url: jdbc:postgresql://localhost:5432/trauma_local
     username: hyukjin

@@ -18,11 +18,14 @@ class SecurityConfig(
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain =
         http
-            .csrf { it.disable() }      // API만 쓸 거면 CSRF 꺼도 됨(폼 없으면)
+            .csrf { csrf ->
+                csrf.ignoringRequestMatchers("/graphql")
+            }   // gql 요청만 예외처리해서 csrf 검사 안하도록
             .formLogin { it.disable() } // 폼 로그인 미사용
             .authorizeHttpRequests {
                 it.requestMatchers("/", "/me", "/oauth2/**").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/sign-up").permitAll()
+                it.requestMatchers("/graphql").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2Login { oauth ->
