@@ -8,7 +8,6 @@ CREATE TABLE USERS
     PROVIDER_ID         VARCHAR(128),
     EMAIL               VARCHAR(128),
     PW                  VARCHAR(255),
-    PW_SALT             VARCHAR(255),
     LAST_LOGIN_DATE     TIMESTAMP,
     CREATE_DATE         TIMESTAMP,
     UPDATE_DATE         TIMESTAMP
@@ -22,7 +21,6 @@ COMMENT ON COLUMN USERS.PROVIDER        IS '사용자 인증 제공자 (google/k
 COMMENT ON COLUMN USERS.PROVIDER_ID     IS '사용자 고유 식별자 (oauth/uuid)';
 COMMENT ON COLUMN USERS.EMAIL           IS '사용자 이메일';
 COMMENT ON COLUMN USERS.PW              IS '사용자 비밀번호';
-COMMENT ON COLUMN USERS.PW_SALT         IS '사용자 비밀번호 솔트값';
 COMMENT ON COLUMN USERS.LAST_LOGIN_DATE IS '최근 로그인 일자';
 COMMENT ON COLUMN USERS.CREATE_DATE     IS '계정 최초 생성일';
 COMMENT ON COLUMN USERS.UPDATE_DATE     IS '계정 최종 수정일';
