@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO">
+    <resultMap id="WritingTopic" type="WritingTopicVO">
+        <id     column="SEQ"            property="seq"          javaType="int"/>
+        <result column="TOPIC"          property="topic"        javaType="string"/>
+        <result column="START_DATE"     property="startDate"    javaType="date"/>
+        <result column="END_DATE"       property="endDate"      javaType="date"/>
+    </resultMap>
+
+</mapper>
