@@ -57,3 +57,11 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
   type-aliases-package: com.deeplink.trauma_journaling.biz.domain
+
+# 구글 시트 API
+google:
+  sheets:
+    spreadsheet-id: "1c7gyxn6ICkejVesdOlkEyvxti-rLTdVE2TS53u7-isM"
+    range: "시트1!A1:F1000"              # A1 표기
+    poll-interval-ms: 60000              # 60초 폴링
+    service-account-json: "classpath:google/service-account.json"

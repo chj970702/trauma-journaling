@@ -26,6 +26,8 @@ dependencies {
 	implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
 	implementation("org.springframework.boot:spring-boot-starter-aop")
+	implementation("org.springframework.boot:spring-boot-starter-webflux")   // WebClient
+	implementation("com.google.auth:google-auth-library-oauth2-http:1.26.0") // GoogleCredentials
 
 	// DB
 	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
