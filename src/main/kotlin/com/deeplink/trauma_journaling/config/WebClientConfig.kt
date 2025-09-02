@@ -13,7 +13,7 @@ class WebClientConfig {
             .baseUrl("https://sheets.googleapis.com")
             .exchangeStrategies(
                 ExchangeStrategies.builder()
-                    .codecs { it.defaultCodecs().maxInMemorySize(10 * 1024 * 1024) } // 필요시 버퍼 늘림
+                    .codecs { it.defaultCodecs().maxInMemorySize(10 * 1024 * 1024) }
                     .build()
             )
             .build()
