@@ -61,7 +61,6 @@ mybatis:
 # 구글 시트 API
 google:
   sheets:
-    spreadsheet-id: "1c7gyxn6ICkejVesdOlkEyvxti-rLTdVE2TS53u7-isM"
-    range: "시트1!A1:F1000"              # A1 표기
-    poll-interval-ms: 60000              # 60초 폴링
+    spreadsheet-id: "1cL91uzbQveWdsMYmTAqKfMi9q7391V1KgRIjaZiZSXk"
+    range: "시트1!A1:F1000"   # A1 ~ F1000 까지
     service-account-json: "classpath:google/service-account.json"
