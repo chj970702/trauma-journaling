@@ -6,5 +6,5 @@ import org.apache.ibatis.annotations.Mapper
 
 @Mapper
 interface WritingTopicDAO : DefaultDAO<WritingTopicVO> {
-    
+    fun findOneByRowNo(rowNo: Int): WritingTopicVO?
 }

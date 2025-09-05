@@ -4,9 +4,43 @@
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO">
     <resultMap id="WritingTopic" type="WritingTopicVO">
         <id     column="SEQ"            property="seq"          javaType="int"/>
+        <result column="ROW_NO"         property="rowNo"        javaType="int"/>
         <result column="TOPIC"          property="topic"        javaType="string"/>
         <result column="START_DATE"     property="startDate"    javaType="date"/>
         <result column="END_DATE"       property="endDate"      javaType="date"/>
+        <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
+        <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
     </resultMap>
 
+    <select id="findOneByRowNo" resultMap="WritingTopic">
+        SELECT  *
+        FROM    writing_topic
+        WHERE   row_no = #{rowNo}
+    </select>
+
+    <insert id="insert" parameterType="WritingTopicVO">
+        INSERT INTO writing_topic
+        (row_no,
+         topic,
+         start_date,
+         end_date,
+         create_date
+        )
+        VALUES
+        (#{rowNo},
+         #{topic},
+         #{startDate},
+         #{endDate},
+         NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="WritingTopicVO">
+        UPDATE  writing_topic
+        SET     topic = #{topic},
+                start_date = #{startDate},
+                end_date = #{endDate},
+                update_date = NOW()
+        WHERE   row_no = #{rowNo}
+    </update>
 </mapper>

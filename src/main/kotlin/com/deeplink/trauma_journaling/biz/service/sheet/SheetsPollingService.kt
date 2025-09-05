@@ -1,23 +1,44 @@
 package com.deeplink.trauma_journaling.biz.service.sheet
 
 import com.deeplink.trauma_journaling.biz.dto.SheetValueResponse
+import com.deeplink.trauma_journaling.biz.service.writing.WritingTopicSVC
+import com.deeplink.trauma_journaling.common.logger
 import com.deeplink.trauma_journaling.config.GoogleTokenProvider
-import org.slf4j.LoggerFactory
+import com.deeplink.trauma_journaling.exception.AppException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.util.*
 
 @Service
 class SheetsPollingService(
     private val googleWebClient: WebClient,
     private val tokenProvider: GoogleTokenProvider,
+    private val writingTopicSVC: WritingTopicSVC,
     @Value("\${google.sheets.spreadsheet-id}") private val spreadsheetId: String,
     @Value("\${google.sheets.range}") private val range: String
 ) {
 
-    private val log = LoggerFactory.getLogger(javaClass)
+    private val log = logger()
+    private val formatter: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendPattern("yyyy.MM.dd")
+        .optionalStart().appendLiteral('.').optionalEnd()
+        .toFormatter(Locale.KOREA)
+    private fun LocalDate.toDate(): Date =
+        Date.from(this.atStartOfDay(ZoneId.systemDefault()).toInstant())
+
+    private fun parseDate(raw: String): Date {
+        val s = raw.trim()
+        if (s.isBlank()) throw AppException("날짜 데이터가 없습니다.");
+
+        return LocalDate.parse(s, formatter).toDate()
+    }
 
     // TODO: 새벽 5시로 세팅
     @Scheduled(cron = "0 * * * * *")
@@ -60,15 +81,14 @@ class SheetsPollingService(
         val endDate   = header.indexOf("종료일")
         val topic     = header.indexOf("주제")
 
-        dataRows.forEach { r ->
+        dataRows.forEachIndexed { idx, r ->
             fun get(i: Int) = r.getOrNull(i)?.toString()?.trim().orEmpty()
-            val startDate = get(startDate)
-            val endDate   = get(endDate)
-            val topic     = get(topic)
+            val startDate   = parseDate(get(startDate))
+            val endDate     = parseDate(get(endDate))
+            val topic       = get(topic)
+            val rowNo       = idx + 1         // 1번부터 시작
 
-            // TODO: 검증/파싱(LocalDate/LocalTime 변환) 후 DB upsert
-            log.info("Row -> startDate={}, endDate={}, topic={}",
-                    startDate, endDate, topic)
+            writingTopicSVC.upsertFromSheet(rowNo, topic, startDate, endDate)
         }
     }
 }
