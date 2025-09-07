@@ -40,8 +40,13 @@
             )
     </insert>
     <update id="updateLastLogin" parameterType="string">
-        UPDATE  USERS
-        SET     LAST_LOGIN_DATE = NOW()
+        UPDATE  users
+        SET     last_login_date = NOW()
         WHERE   EMAIL = #{email}
+    </update>
+    <update id="updateEmail">
+        UPDATE  users
+        SET     email = #{email}
+        WHERE   seq   = #{seq}
     </update>
 </mapper>

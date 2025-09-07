@@ -11,18 +11,27 @@ type Query {
 # Write
 type Mutation {
     # 회원가입
-    signUp(input: SignUpRequest!): SignupPayload!
+    signUp(input: SignupInput!): MutationOutput
+    # 이메일 변경
+    changeEmail(input: changeEmailInput!): MutationOutput
 }
 
-"회원가입 입력"
-input SignUpRequest {
+
+"Mutation 공통 응답"
+type MutationOutput {
+    success: Boolean
+    message: String
+}
+
+"로컬 회원가입 요청"
+input SignupInput {
     email: String!
     password: String!
     passwordConfirm: String!
 }
 
-"회원가입 응답"
-type SignupPayload {
-    success: Boolean!
-    message: String!
+"이메일 변경 요청"
+input changeEmailInput {
+    email: String!
 }
+
