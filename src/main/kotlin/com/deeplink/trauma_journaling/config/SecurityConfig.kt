@@ -1,7 +1,7 @@
 package com.deeplink.trauma_journaling.config
 
 import com.deeplink.trauma_journaling.biz.service.user.CustomOAuth2UserSVC
-import com.deeplink.trauma_journaling.biz.service.user.LoginSVC
+import com.deeplink.trauma_journaling.biz.service.user.UserSVC
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -13,7 +13,7 @@ import org.springframework.security.web.SecurityFilterChain
 @Configuration
 class SecurityConfig(
         private val customOAuth2UserSVC: CustomOAuth2UserSVC,
-        private val loginSVC: LoginSVC
+        private val userSVC: UserSVC
 ) {
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain =
@@ -37,9 +37,9 @@ class SecurityConfig(
                     val user  = auth.principal as OAuth2User
                     val regId = token.authorizedClientRegistrationId;
 
-                    val response = loginSVC.save(regId, user);
+                    val response = userSVC.registerBySocial(regId, user);
 
-                    // TODO: email값으로 jwt 작업 필요 (cookie내부) || Session 저장
+                    // TODO: Session 저장
                     val jwt = "123"
                     res.status      = 200;
                     res.contentType = "application/json;charset=UTF-8"

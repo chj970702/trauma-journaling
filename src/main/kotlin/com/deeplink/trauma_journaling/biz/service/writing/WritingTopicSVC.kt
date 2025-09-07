@@ -12,7 +12,7 @@ class WritingTopicSVC(
     private val writingTopicDAO: WritingTopicDAO
 ) {
         private val log = logger()
-    @Transactional
+    @Transactional(rollbackFor = [Exception::class])
     fun upsertFromSheet(rowNo: Int, topic: String, startDate: Date, endDate: Date) {
         val exist = writingTopicDAO.findOneByRowNo(rowNo);
         val wt    = WritingTopicVO(rowNo=rowNo, topic=topic, startDate=startDate, endDate=endDate)

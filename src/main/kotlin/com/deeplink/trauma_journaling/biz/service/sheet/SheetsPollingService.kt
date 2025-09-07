@@ -1,6 +1,6 @@
 package com.deeplink.trauma_journaling.biz.service.sheet
 
-import com.deeplink.trauma_journaling.biz.dto.SheetValueResponse
+import com.deeplink.trauma_journaling.biz.dto.response.SheetValueResponse
 import com.deeplink.trauma_journaling.biz.service.writing.WritingTopicSVC
 import com.deeplink.trauma_journaling.common.logger
 import com.deeplink.trauma_journaling.config.GoogleTokenProvider
@@ -40,8 +40,7 @@ class SheetsPollingService(
         return LocalDate.parse(s, formatter).toDate()
     }
 
-    // TODO: 새벽 5시로 세팅
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "0 0 5 * * *")
     fun poll() {
         val token = tokenProvider.getAccessToken()
 

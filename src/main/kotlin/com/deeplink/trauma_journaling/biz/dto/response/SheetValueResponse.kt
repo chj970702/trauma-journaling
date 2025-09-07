@@ -1,4 +1,4 @@
-package com.deeplink.trauma_journaling.biz.dto
+package com.deeplink.trauma_journaling.biz.dto.response
 
 data class SheetValueResponse (
     val range: String? = null,              // 시트 읽어들이는 범위
