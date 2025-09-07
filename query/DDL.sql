@@ -8,9 +8,9 @@ CREATE TABLE USERS
     PROVIDER_ID         VARCHAR(128),
     EMAIL               VARCHAR(128),
     PW                  VARCHAR(255),
-    LAST_LOGIN_DATE     TIMESTAMP,
-    CREATE_DATE         TIMESTAMP,
-    UPDATE_DATE         TIMESTAMP
+    LAST_LOGIN_DATE     TIMESTAMP(0),
+    CREATE_DATE         TIMESTAMP(0),
+    UPDATE_DATE         TIMESTAMP(0)
 );
 
 -- 인덱스 결정 필요
@@ -33,8 +33,8 @@ CREATE TABLE WRITING_TOPIC
     TOPIC           VARCHAR(255)    NOT NULL,
     START_DATE      DATE            NOT NULL,
     END_DATE        DATE            NOT NULL,
-    CREATE_DATE     TIMESTAMP,
-    UPDATE_DATE     TIMESTAMP
+    CREATE_DATE     TIMESTAMP(0),
+    UPDATE_DATE     TIMESTAMP(0)
 );
 
 -- 인덱스 결정 필요
