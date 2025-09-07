@@ -8,7 +8,10 @@ import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandle
 import org.springframework.graphql.execution.ErrorType
 import org.springframework.web.bind.annotation.ControllerAdvice
 
-// AOP로 AppException / ConstraintViolationException을 잡고있어서 못잡는 부분만 catch
+/**
+ *  AOP로 AppException / ConstraintViolationException을 잡고있고, 못잡는 부분만 catch
+ *  GraphQL 표준 에러 포맷으로 return (@GraphQlExceptionHandler 때문)
+ */
 @ControllerAdvice
 class GraphQlExceptionAdvice {
 

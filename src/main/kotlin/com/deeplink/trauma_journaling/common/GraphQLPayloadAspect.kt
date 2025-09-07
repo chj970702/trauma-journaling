@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component
 @Target(AnnotationTarget.FUNCTION)
 annotation class GraphQLPayload
 
+/**
+ *  GraphQL 표준 에러 응답 포맷이 아닌 커스텀 포맷으로
+ */
 @Aspect
 @Component
 class GraphQLPayloadAspect {
@@ -22,6 +25,11 @@ class GraphQLPayloadAspect {
         } catch (e: AppException) {
             toPayload(pjp, e.message ?: "처리 중 오류가 발생했습니다.")
         } catch (e: ConstraintViolationException) {
+            /**
+             *  Request Validation
+             *  인자 바인딩 시점에는 AOP를 못타기 때문에 Validation이 컨트롤러 까지는 확인안하고,
+             *  이후 서비스 레이어에서 확인해야 AOP에서 catch 후, 커스텀 에러 포맷 응답
+             */
             val msg = e.constraintViolations.firstOrNull()?.message ?: "유효성 검사 실패"
             toPayload(pjp, msg)
         }
