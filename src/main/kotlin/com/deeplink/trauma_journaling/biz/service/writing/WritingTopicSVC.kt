@@ -4,6 +4,7 @@ import com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO
 import com.deeplink.trauma_journaling.biz.domain.Writing.WritingTopicVO
 import com.deeplink.trauma_journaling.common.logger
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Service
@@ -11,6 +12,7 @@ class WritingTopicSVC(
     private val writingTopicDAO: WritingTopicDAO
 ) {
         private val log = logger()
+    @Transactional
     fun upsertFromSheet(rowNo: Int, topic: String, startDate: Date, endDate: Date) {
         val exist = writingTopicDAO.findOneByRowNo(rowNo);
         val wt    = WritingTopicVO(rowNo=rowNo, topic=topic, startDate=startDate, endDate=endDate)
