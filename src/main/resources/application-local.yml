@@ -64,3 +64,7 @@ google:
     spreadsheet-id: "1cL91uzbQveWdsMYmTAqKfMi9q7391V1KgRIjaZiZSXk"
     range: "시트1!A1:F1000"   # A1 ~ F1000 까지
     service-account-json: "classpath:google/service-account.json"
+
+# front url
+front:
+  url: "http://localhost:3000"

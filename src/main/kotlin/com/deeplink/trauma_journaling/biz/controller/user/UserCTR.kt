@@ -16,14 +16,6 @@ import org.springframework.web.bind.annotation.RestController
 class UserCTR(
         private val userSVC: UserSVC
 ) {
-    // 클라이언트가 현재 사용자의 정보 조회
-    // TODO: 위치 이동 필요?
-    @GetMapping("/me")
-    fun me(@AuthenticationPrincipal user: OAuth2User?): Map<String, Any?> {
-        requireNotNull(user) { "unAuthenticated" }
-        return user.attributes
-    }
-
     @GetMapping("/")
     fun home(): String = """
         <a href="/oauth2/authorization/google">구글 로그인</a>

@@ -51,7 +51,7 @@ class UserSVC(
     }
 
     @Transactional(rollbackFor = [Exception::class])
-    fun registerBySocial(regId: String, user: OAuth2User): String {
+    fun registerBySocial(regId: String, user: OAuth2User): Int {
         val email = when (regId) {
             "google" -> user.getAttribute<String>("email")
             "naver"  -> user.getAttribute<Map<String, Any>>("response")?.get("email") as? String
@@ -66,13 +66,14 @@ class UserSVC(
         }
 
         val exist = hasUser(email)
+        val result: Int
         if (exist) {
-            updateLastLogin(email)
+            result = updateLastLogin(email)
         } else {
             val newUser = UserVO(provider = regId, providerId = providerId, email = email)
-            insert(newUser)
+            result = insert(newUser)
         }
-        return """{"ok":true}""";
+        return result
     }
 
     @Transactional
