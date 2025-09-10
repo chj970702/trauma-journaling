@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatterBuilder
 import java.util.*
 
 @Service
-class SheetsPollingService(
+class SheetsPollingSVC(
     private val googleWebClient: WebClient,
     private val tokenProvider: GoogleTokenProvider,
     private val writingTopicSVC: WritingTopicSVC,
