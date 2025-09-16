@@ -65,6 +65,15 @@ google:
     range: "시트1!A1:F1000"   # A1 ~ F1000 까지
     service-account-json: "classpath:google/service-account.json"
 
+# GCP Pub/Sub
+gmail:
+  watch:
+    topic: "projects/trauma-journaling/topics/gmail-push-topic"
+  oauth:
+    client-id: "335303980238-elpmmhl2mk8rdp4qi0fcsvsl63r7fgha.apps.googleusercontent.com"
+    client-secret: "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"
+    refresh-token: "1//04Q6PDSD6fiXbCgYIARAAGAQSNwF-L9IrtuQW50pd3-YRdZxdDQyLbjH492H9hzAgCxwTJVUaV7zK-omXsJqDpcKYv7jAYf_NpsU"
+
 # front url
 front:
   url: "http://localhost:3000"

@@ -5,6 +5,7 @@ import com.deeplink.trauma_journaling.biz.service.writing.WritingTopicSVC
 import com.deeplink.trauma_journaling.common.logger
 import com.deeplink.trauma_journaling.config.GoogleTokenProvider
 import com.deeplink.trauma_journaling.exception.AppException
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -18,11 +19,11 @@ import java.util.*
 
 @Service
 class SheetsPollingSVC(
-    private val googleWebClient: WebClient,
-    private val tokenProvider: GoogleTokenProvider,
-    private val writingTopicSVC: WritingTopicSVC,
-    @Value("\${google.sheets.spreadsheet-id}") private val spreadsheetId: String,
-    @Value("\${google.sheets.range}") private val range: String
+        private val tokenProvider: GoogleTokenProvider,
+        private val writingTopicSVC: WritingTopicSVC,
+        @Qualifier("googleSheetsWebClient")        private val webClient: WebClient,
+        @Value("\${google.sheets.spreadsheet-id}") private val spreadsheetId: String,
+        @Value("\${google.sheets.range}")          private val range: String
 ) {
 
     private val log = logger()
@@ -42,9 +43,9 @@ class SheetsPollingSVC(
 
     @Scheduled(cron = "0 0 5 * * *")
     fun poll() {
-        val token = tokenProvider.getAccessToken()
+        val token = tokenProvider.getAccessTokenForSheet()
 
-        googleWebClient.get()
+        webClient.get()
             .uri { b ->
                 b.path("/v4/spreadsheets/{id}/values/{range}")
                     .queryParam("majorDimension", "ROWS")

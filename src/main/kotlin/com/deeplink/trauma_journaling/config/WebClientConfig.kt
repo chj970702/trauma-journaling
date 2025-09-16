@@ -8,7 +8,7 @@ import org.springframework.web.reactive.function.client.WebClient
 @Configuration
 class WebClientConfig {
     @Bean
-    fun googleWebClient(): WebClient =
+    fun googleSheetsWebClient(): WebClient =
         WebClient.builder()
             .baseUrl("https://sheets.googleapis.com")
             .exchangeStrategies(
@@ -17,4 +17,10 @@ class WebClientConfig {
                     .build()
             )
             .build()
+
+    @Bean
+    fun googleGmailWebClient(): WebClient =
+            WebClient.builder()
+                    .baseUrl("https://gmail.googleapis.com")
+                    .build()
 }
