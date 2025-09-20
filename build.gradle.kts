@@ -43,7 +43,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 
-	// pw encoding
+	// password encoding
 	implementation("org.springframework.security:spring-security-crypto")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")

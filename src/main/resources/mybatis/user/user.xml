@@ -3,46 +3,54 @@
 
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.user.UserDAO">
     <resultMap id="User" type="UserVO">
-        <id     column="SEQ"            property="seq"          javaType="int"/>
-        <result column="PROVIDER"       property="provider"     javaType="string"/>
-        <result column="PROVIDER_ID"    property="providerId"   javaType="string"/>
-        <result column="EMAIL"          property="email"        javaType="string"/>
-        <result column="PW"             property="pw"           javaType="string"/>
-        <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
-        <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
+        <id     column="seq"            property="seq"          javaType="int"/>
+        <result column="provider"       property="provider"     javaType="string"/>
+        <result column="provider_id"    property="providerId"   javaType="string"/>
+        <result column="email"          property="email"        javaType="string"/>
+        <result column="password"       property="password"     javaType="string"/>
+        <result column="create_date"    property="createDate"   javaType="date"/>
+        <result column="update_date"    property="updateDate"   javaType="date"/>
     </resultMap>
 
     <select id="count" resultType="int">
-        SELECT  COUNT(*)
-        FROM    USERS
+        SELECT  count(*)
+        FROM    users
     </select>
     <select id="findByEmail" resultMap="User">
         SELECT  *
-        FROM    USERS
-        WHERE   EMAIL = #{email}
+        FROM    users
+        WHERE   email = #{email}
+    </select>
+    <select id="findBySocialInfo" resultMap="User">
+        SELECT  *
+        FROM    users
+        WHERE   provider = #{provider} AND provider_id = #{providerId}
+    </select>
+    <select id="findLocalByEmail" resultMap="User">
+        SELECT  *
+        FROM    users
+        WHERE   email = #{email} AND provider = 'local'
     </select>
     <insert id="insert" parameterType="UserVO">
-        INSERT INTO USERS
-            (PROVIDER,
-             PROVIDER_ID,
-             EMAIL,
-             PW,
-             LAST_LOGIN_DATE,
-             CREATE_DATE
+        INSERT INTO users
+            (provider,
+             provider_id,
+             email,
+             password,
+             last_login_date
             )
         VALUES
             (#{provider},
              #{providerId},
              #{email},
-             #{pw},
-             NOW(),
+             #{password},
              NOW()
             )
     </insert>
-    <update id="updateLastLogin" parameterType="string">
+    <update id="updateLastLogin" parameterType="UserVO">
         UPDATE  users
         SET     last_login_date = NOW()
-        WHERE   EMAIL = #{email}
+        WHERE   seq = #{seq}
     </update>
     <update id="updateEmail">
         UPDATE  users

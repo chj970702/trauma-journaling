@@ -1,14 +1,13 @@
 package com.deeplink.trauma_journaling.biz.controller.user
 
 import com.deeplink.trauma_journaling.biz.dto.request.ChangeEmailRequest
-import com.deeplink.trauma_journaling.biz.dto.request.SignUpRequest
+import com.deeplink.trauma_journaling.biz.dto.request.LocalLoginRequest
+import com.deeplink.trauma_journaling.biz.dto.request.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.MutationMapping
-import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -26,8 +25,8 @@ class UserCTR(
     // 로컬 회원가입
     @GraphQLPayload
     @MutationMapping
-    fun signUp(@Argument input: SignUpRequest): BaseResponse {
-        val count = userSVC.registerByLocal(input)
+    fun signUpByLocal(@Argument req: LocalSignupRequest): BaseResponse {
+        val count = userSVC.signUpByLocal(req)
 
         return if (count > 0)
             BaseResponse(true, "회원가입이 완료되었습니다.")
@@ -35,11 +34,20 @@ class UserCTR(
             BaseResponse(false, "회원가입에 실패했습니다.")
     }
 
+    // 로컬 로그인
+    @GraphQLPayload
+    @MutationMapping
+    fun loginByLocal(@Argument req: LocalLoginRequest): BaseResponse {
+        userSVC.loginByLocal(req)
+
+        return BaseResponse(true, "로그인이 완료되었습니다.")
+    }
+
     // 이메일 변경
     @GraphQLPayload
     @MutationMapping
-    fun changeEmail(@Argument input: ChangeEmailRequest): BaseResponse {
-        val count = userSVC.changeEmail(input)
+    fun changeEmail(@Argument req: ChangeEmailRequest): BaseResponse {
+        val count = userSVC.changeEmail(req)
 
         return if (count > 0)
             BaseResponse(true, "이메일 변경이 완료되었습니다.")

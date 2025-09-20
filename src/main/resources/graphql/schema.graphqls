@@ -1,3 +1,5 @@
+# input 명시 이유 -> API 문서 (안해도 spring-graphql이 dto를 자동으로 매핑 가능)
+
 schema {
     query: Query
     mutation: Mutation
@@ -10,10 +12,12 @@ type Query {
 
 # Write
 type Mutation {
-    # 회원가입
-    signUp(input: SignupInput!): MutationOutput
+    # 로컬 회원가입
+    signUpByLocal(req: LocalSignUpRequest!): MutationOutput
+    # 로컬 로그인
+    loginByLocal(req: LocalLoginRequest!): MutationOutput
     # 이메일 변경
-    changeEmail(input: changeEmailInput!): MutationOutput
+    changeEmail(req: changeEmailInput!): MutationOutput
 }
 
 
@@ -22,12 +26,16 @@ type MutationOutput {
     success: Boolean
     message: String
 }
-
 "로컬 회원가입 요청"
-input SignupInput {
+input LocalSignUpRequest {
     email: String!
     password: String!
     passwordConfirm: String!
+}
+"로컬 로그인 요청"
+input LocalLoginRequest {
+    email: String!
+    password: String!
 }
 
 "이메일 변경 요청"

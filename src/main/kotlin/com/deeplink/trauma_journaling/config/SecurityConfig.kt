@@ -16,7 +16,8 @@ import org.springframework.security.web.SecurityFilterChain
 class SecurityConfig(
         private val customOAuth2UserSVC: CustomOAuth2UserSVC,
         private val userSVC: UserSVC,
-        @Value("\${front.url}") private val redirectUrl: String
+        @Value("\${front.url.success}") private val successRedirectUrl: String,
+        @Value("\${front.url.fail}")    private val failRedirectUrl: String
 )
 {
     private val log = logger()
@@ -42,11 +43,11 @@ class SecurityConfig(
                     val user  = auth.principal as OAuth2User
                     val regId = token.authorizedClientRegistrationId;
 
-                    val result = userSVC.registerBySocial(regId, user);
+                    val result = userSVC.signUpBySocial(regId, user);
 
                     // TODO: Session 저장
-                    if (result > 0) res.sendRedirect(redirectUrl)
-                    else log.error("social login failed")
+                    if (result > 0) res.sendRedirect(successRedirectUrl)
+                    else res.sendRedirect(failRedirectUrl)
                 }
                 oauth.failureHandler {req, res, ex ->
                     res.status = 401

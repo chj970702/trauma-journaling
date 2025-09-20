@@ -10,9 +10,9 @@ spring:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/trauma_local
-    username: hyukjin
-    password: 1234
+    url: jdbc:postgresql://localhost:5432/deeplink_db
+    username: admin
+    password: deep1212!@#
     driver-class-name: org.postgresql.Driver
 
   security:
@@ -74,6 +74,10 @@ gmail:
     client-secret: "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"
     refresh-token: "1//04Q6PDSD6fiXbCgYIARAAGAQSNwF-L9IrtuQW50pd3-YRdZxdDQyLbjH492H9hzAgCxwTJVUaV7zK-omXsJqDpcKYv7jAYf_NpsU"
 
-# front url
+# 소셜 로그인 리다이렉트 url
 front:
-  url: "http://localhost:3000"
+  url:
+    success: "http://localhost:3000"
+    fail: "http://localhost:3000/fail"
+
+# 소셜 로그인 실패시 리다이렉트 url

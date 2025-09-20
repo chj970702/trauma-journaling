@@ -23,15 +23,13 @@
         (row_no,
          topic,
          start_date,
-         end_date,
-         create_date
+         end_date
         )
         VALUES
         (#{rowNo},
          #{topic},
          #{startDate},
-         #{endDate},
-         NOW()
+         #{endDate}
         )
     </insert>
 
