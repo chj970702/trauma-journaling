@@ -1,6 +1,6 @@
 package com.deeplink.trauma_journaling.biz.service.sheet
 
-import com.deeplink.trauma_journaling.biz.dto.response.SheetValueResponse
+import com.deeplink.trauma_journaling.biz.dto.response.sheet.SheetValueResponse
 import com.deeplink.trauma_journaling.biz.service.writing.WritingTopicSVC
 import com.deeplink.trauma_journaling.common.logger
 import com.deeplink.trauma_journaling.config.GoogleTokenProvider

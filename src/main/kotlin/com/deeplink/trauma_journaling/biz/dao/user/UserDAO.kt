@@ -1,8 +1,7 @@
 package com.deeplink.trauma_journaling.biz.dao.user
 
-import com.deeplink.trauma_journaling.biz.domain.user.UserVO
 import com.deeplink.trauma_journaling.biz.dao.DefaultDAO
-import com.deeplink.trauma_journaling.biz.dto.request.LocalLoginRequest
+import com.deeplink.trauma_journaling.biz.domain.user.UserVO
 import org.apache.ibatis.annotations.Mapper
 import org.apache.ibatis.annotations.Param
 

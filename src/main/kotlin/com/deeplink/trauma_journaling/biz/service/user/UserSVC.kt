@@ -3,9 +3,9 @@ package com.deeplink.trauma_journaling.biz.service.user
 import com.deeplink.trauma_journaling.biz.dao.user.UserDAO
 import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
-import com.deeplink.trauma_journaling.biz.dto.request.ChangeEmailRequest
-import com.deeplink.trauma_journaling.biz.dto.request.LocalLoginRequest
-import com.deeplink.trauma_journaling.biz.dto.request.LocalSignupRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeEmailRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.exception.AppException
 import jakarta.validation.Valid
 import org.springframework.security.crypto.password.PasswordEncoder

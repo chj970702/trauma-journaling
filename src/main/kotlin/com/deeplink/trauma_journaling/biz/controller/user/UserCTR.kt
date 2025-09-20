@@ -1,8 +1,8 @@
 package com.deeplink.trauma_journaling.biz.controller.user
 
-import com.deeplink.trauma_journaling.biz.dto.request.ChangeEmailRequest
-import com.deeplink.trauma_journaling.biz.dto.request.LocalLoginRequest
-import com.deeplink.trauma_journaling.biz.dto.request.LocalSignupRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeEmailRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload

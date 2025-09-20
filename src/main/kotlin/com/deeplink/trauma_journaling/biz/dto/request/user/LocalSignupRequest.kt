@@ -1,4 +1,4 @@
-package com.deeplink.trauma_journaling.biz.dto.request
+package com.deeplink.trauma_journaling.biz.dto.request.user
 
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank

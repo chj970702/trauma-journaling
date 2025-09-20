@@ -1,7 +1,7 @@
 package com.deeplink.trauma_journaling.biz.service.writing
 
 import com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO
-import com.deeplink.trauma_journaling.biz.domain.Writing.WritingTopicVO
+import com.deeplink.trauma_journaling.biz.domain.writing.WritingTopicVO
 import com.deeplink.trauma_journaling.common.logger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
