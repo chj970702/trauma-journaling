@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.deeplink.trauma_journaling.biz.dao.joinqa.JoinQADAO">
+    <resultMap id="Option" type="com.deeplink.trauma_journaling.biz.dto.response.joinqa.OptionResponse">
+        <id     column="option_seq"     property="optionSeq"    javaType="int"/>
+        <result column="option"         property="option"       javaType="string"/>
+        <result column="etc_yn"         property="etcYn"        javaType="string"/>
+    </resultMap>
+    <resultMap id="Question" type="com.deeplink.trauma_journaling.biz.dto.response.joinqa.QuestionResponse">
+        <id     column="question_seq"   property="questionSeq"  javaType="int"/>
+        <result column="question"       property="question"     javaType="string"/>
+        <collection property="options"
+                    ofType="com.deeplink.trauma_journaling.biz.dto.response.joinqa.OptionResponse"
+                    resultMap="Option"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="Question">
+        SELECT  q.seq       question_seq,
+                q.question,
+                o.seq       option_seq,
+                o.option,
+                o.etc_yn
+        FROM join_question q
+            JOIN join_question_option o ON o.question_seq = q.seq
+        ORDER BY q.seq, o.seq
+    </select>
+
+    <insert id="insert">
+        INSERT INTO users_join_question_answer
+        (user_seq,
+         question_seq,
+         option_seq,
+         etc_answer
+        )
+        VALUES
+        <foreach collection="req" item="i" separator=",">
+            (#{i.userSeq}, #{i.questionSeq}, #{i.optionSeq}, #{i.etcAnswer})
+        </foreach>
+    </insert>
+
+</mapper>

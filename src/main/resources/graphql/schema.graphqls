@@ -1,5 +1,7 @@
 # input 명시 이유 -> API 문서 (안해도 spring-graphql이 dto를 자동으로 매핑 가능)
-
+# !는 필수 key,
+# [1] !가 붙어있는 key를 누락시키면 graphql 스키마에서 에러
+# [2] !가 붙어있는 key 값을 null로 보내면 graphql 스키마에서 에러
 schema {
     query: Query
     mutation: Mutation
@@ -7,7 +9,7 @@ schema {
 
 # Read
 type Query {
-    ping: String!    # "ok" 같은 문자열 반환
+    getJoinQuestion: [QuestionResponse]
 }
 
 # Write
@@ -17,14 +19,27 @@ type Mutation {
     # 로컬 로그인
     loginByLocal(req: LocalLoginRequest!): MutationOutput
     # 이메일 변경
-    changeEmail(req: changeEmailInput!): MutationOutput
+    changeEmail(req: changeEmailRequest!): MutationOutput
+    # 정보입력 답변
+    saveAnswer(req: [AnswerRequest!]!): MutationOutput
 }
-
 
 "Mutation 공통 응답"
 type MutationOutput {
     success: Boolean
     message: String
+}
+"정보입력 질문"
+type QuestionResponse {
+    questionSeq: Int
+    question: String
+    options: [OptionResponse]
+}
+"정보입력 옵션"
+type OptionResponse {
+    optionSeq: Int
+    option: String
+    etcYn: String
 }
 "로컬 회원가입 요청"
 input LocalSignUpRequest {
@@ -37,9 +52,15 @@ input LocalLoginRequest {
     email: String!
     password: String!
 }
-
 "이메일 변경 요청"
-input changeEmailInput {
+input changeEmailRequest {
     email: String!
 }
+"정보입력 답변"
+input AnswerRequest {
+    questionSeq: Int!
+    optionSeq: Int!
+    etcAnswer: String
+}
+
 
