@@ -2,18 +2,18 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16
-    container_name: trauma-postgres
+    container_name: deeplink-postgres
     restart: always
     environment:
-      POSTGRES_USER: hyukjin
-      POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: trauma_local
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: deep1212!@#
+      POSTGRES_DB: deeplink_db
       TZ: Asia/Seoul              # 컨테이너 OS 타임존
       PGTZ: Asia/Seoul            # DB 타임존
     ports:
       - "5432:5432"
     volumes:
-      - pgdata_trauma:/var/lib/postgresql/data
+      - pgdata_deeplink:/var/lib/postgresql/data
 
 volumes:
-  pgdata_trauma:
+  pgdata_deeplink:
