@@ -3,7 +3,7 @@ package com.deeplink.trauma_journaling.biz.service.user
 import com.deeplink.trauma_journaling.biz.dao.user.UserDAO
 import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
-import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeEmailRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.exception.AppException
@@ -37,12 +37,12 @@ class UserSVC(
     }
 
     @Transactional
-    fun loginByLocal(req : LocalLoginRequest) {
+    fun loginByLocal(req : LocalLoginRequest): Int {
         val user = userDAO.findLocalByEmail(req.email) ?:          throw AppException("등록되지 않은 이메일입니다.")
         if (!passwordEncoder.matches(req.password, user.password)) throw AppException("비밀번호를 확인해주세요.")
 
         updateLastLogin(user);
-        // TODO: 세션에 사용자 정보 세팅
+        return user.seq
     }
 
     @Transactional(rollbackFor = [Exception::class])
@@ -61,24 +61,22 @@ class UserSVC(
         }
 
         val user = userDAO.findBySocialInfo(regId, providerId)
-        var result = 0
         if (user != null) {
-            result = updateLastLogin(user)
+            updateLastLogin(user)
+            return user.seq
         } else {
-            if (isDuplicateEmail(email)) return result;  // 같은 이메일로 다른 소셜 또는 로컬로 가입한 경우
+            if (isDuplicateEmail(email)) return 0;  // 같은 이메일로 다른 소셜 또는 로컬로 가입한 경우
             else {
                 val newUser = UserVO(provider = regId, providerId = providerId, email = email)
-                result = insert(newUser)
+                insert(newUser)
+                return newUser.seq
             }
         }
-        return result
     }
 
 
     @Transactional
-    fun changeEmail(@Valid req: ChangeEmailRequest): Int {
-        // TODO: 세션에서 사용자 찾아서, 그 사용자의 이메일 바꿔줌 (seq로)
-        val seq = 1
+    fun changeNotiEmail(seq: Int, @Valid req: ChangeNotiEmailRequest): Int {
         return userDAO.updateEmail(seq, req.email)
     }
 

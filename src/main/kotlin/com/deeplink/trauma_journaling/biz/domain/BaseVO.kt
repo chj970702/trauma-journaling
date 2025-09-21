@@ -12,7 +12,7 @@ import java.util.*
     var은 setter가 있다
  */
 open class BaseVO (
-    open var seq: Int? = null,                // 일련번호
+    open var seq: Int = 0,                // 일련번호
     open var createDate: Date? = null,        // 생성일
     open var updateDate: Date? = null         // 갱신일
 ) {

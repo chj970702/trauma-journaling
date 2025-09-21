@@ -5,6 +5,7 @@ CREATE TABLE USERS
     PROVIDER            VARCHAR(20),
     PROVIDER_ID         VARCHAR(128),
     EMAIL               VARCHAR(128),
+    NOTIFICATION_EMAIL  VARCHAR(128),
     PASSWORD            VARCHAR(255),
     LAST_LOGIN_DATE     TIMESTAMP(0),
     CREATE_DATE         TIMESTAMP(0)    DEFAULT CURRENT_TIMESTAMP,
@@ -13,15 +14,16 @@ CREATE TABLE USERS
 
 -- 인덱스 결정 필요
 
-COMMENT ON TABLE  USERS                 IS '서비스 사용자 계정';
-COMMENT ON COLUMN USERS.SEQ             IS '일련번호';
-COMMENT ON COLUMN USERS.PROVIDER        IS '사용자 인증 제공자 (google/kakao/naver/local)';
-COMMENT ON COLUMN USERS.PROVIDER_ID     IS '사용자 고유 식별자 (oauth/uuid)';
-COMMENT ON COLUMN USERS.EMAIL           IS '사용자 이메일';
-COMMENT ON COLUMN USERS.PASSWORD        IS '사용자 비밀번호';
-COMMENT ON COLUMN USERS.LAST_LOGIN_DATE IS '최근 로그인 일자';
-COMMENT ON COLUMN USERS.CREATE_DATE     IS '계정 최초 생성일';
-COMMENT ON COLUMN USERS.UPDATE_DATE     IS '계정 최종 수정일';
+COMMENT ON TABLE  USERS                     IS '서비스 사용자 계정';
+COMMENT ON COLUMN USERS.SEQ                 IS '일련번호';
+COMMENT ON COLUMN USERS.PROVIDER            IS '사용자 인증 제공자 (google/kakao/naver/local)';
+COMMENT ON COLUMN USERS.PROVIDER_ID         IS '사용자 고유 식별자 (oauth/uuid)';
+COMMENT ON COLUMN USERS.EMAIL               IS '사용자 로그인 이메일';
+COMMENT ON COLUMN USERS.NOTIFICATION_EMAIL  IS '알림용 이메일';
+COMMENT ON COLUMN USERS.PASSWORD            IS '사용자 비밀번호';
+COMMENT ON COLUMN USERS.LAST_LOGIN_DATE     IS '최근 로그인 일자';
+COMMENT ON COLUMN USERS.CREATE_DATE         IS '계정 최초 생성일';
+COMMENT ON COLUMN USERS.UPDATE_DATE         IS '계정 최종 수정일';
 
 --------------------------글쓰기 주제-------------------------
 CREATE TABLE WRITING_TOPIC

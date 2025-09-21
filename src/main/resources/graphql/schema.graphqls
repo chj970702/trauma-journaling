@@ -2,6 +2,7 @@
 # !는 필수 key,
 # [1] !가 붙어있는 key를 누락시키면 graphql 스키마에서 에러
 # [2] !가 붙어있는 key 값을 null로 보내면 graphql 스키마에서 에러
+# Controller 메소드 query/mutation 명이 동일해야함!!
 schema {
     query: Query
     mutation: Mutation
@@ -9,6 +10,7 @@ schema {
 
 # Read
 type Query {
+    # 정보입력 질문/옵션
     getJoinQuestion: [QuestionResponse]
 }
 
@@ -18,8 +20,8 @@ type Mutation {
     signUpByLocal(req: LocalSignUpRequest!): MutationOutput
     # 로컬 로그인
     loginByLocal(req: LocalLoginRequest!): MutationOutput
-    # 이메일 변경
-    changeEmail(req: changeEmailRequest!): MutationOutput
+    # 알림 이메일 변경
+    changeNotiEmail(req: changeNotiEmailRequest!): MutationOutput
     # 정보입력 답변
     saveAnswer(req: [AnswerRequest!]!): MutationOutput
 }
@@ -52,8 +54,8 @@ input LocalLoginRequest {
     email: String!
     password: String!
 }
-"이메일 변경 요청"
-input changeEmailRequest {
+"알림 이메일 변경 요청"
+input changeNotiEmailRequest {
     email: String!
 }
 "정보입력 답변"

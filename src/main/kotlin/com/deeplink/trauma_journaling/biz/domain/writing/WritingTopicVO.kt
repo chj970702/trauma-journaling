@@ -8,7 +8,7 @@ data class WritingTopicVO (
         var topic: String ?= null,              // 주제
         var startDate: Date? = null,            // 시작일
         var endDate: Date? = null,              // 종료일
-        override var seq: Int? = null,
+        override var seq: Int = 0,
         override var createDate: Date? = null,
         override var updateDate: Date? = null
 ) : BaseVO(seq, createDate, updateDate){

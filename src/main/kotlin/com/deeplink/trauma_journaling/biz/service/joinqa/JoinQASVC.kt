@@ -19,7 +19,7 @@ class JoinQASVC(
     }
 
     @Transactional
-    fun saveAnswer(@Valid req: List<AnswerRequest>): Int {
-        return joinQADAO.insert(req)
+    fun saveAnswer(userSeq: Int, @Valid req: List<AnswerRequest>): Int {
+        return joinQADAO.insert(userSeq, req)
     }
 }

@@ -3,13 +3,14 @@
 
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.user.UserDAO">
     <resultMap id="User" type="UserVO">
-        <id     column="seq"            property="seq"          javaType="int"/>
-        <result column="provider"       property="provider"     javaType="string"/>
-        <result column="provider_id"    property="providerId"   javaType="string"/>
-        <result column="email"          property="email"        javaType="string"/>
-        <result column="password"       property="password"     javaType="string"/>
-        <result column="create_date"    property="createDate"   javaType="date"/>
-        <result column="update_date"    property="updateDate"   javaType="date"/>
+        <id     column="seq"                property="seq"                  javaType="int"/>
+        <result column="provider"           property="provider"             javaType="string"/>
+        <result column="provider_id"        property="providerId"           javaType="string"/>
+        <result column="email"              property="email"                javaType="string"/>
+        <result column="notification_email" property="notificationEmail"    javaType="string"/>
+        <result column="password"           property="password"             javaType="string"/>
+        <result column="create_date"        property="createDate"           javaType="date"/>
+        <result column="update_date"        property="updateDate"           javaType="date"/>
     </resultMap>
 
     <select id="count" resultType="int">
@@ -31,7 +32,11 @@
         FROM    users
         WHERE   email = #{email} AND provider = 'local'
     </select>
-    <insert id="insert" parameterType="UserVO">
+    <insert id="insert"
+            parameterType="UserVO"
+            useGeneratedKeys="true"
+            keyProperty="seq"
+            keyColumn="seq">
         INSERT INTO users
             (provider,
              provider_id,
@@ -54,7 +59,8 @@
     </update>
     <update id="updateEmail">
         UPDATE  users
-        SET     email = #{email}
-        WHERE   seq   = #{seq}
+        SET     notification_email = #{email},
+                update_date = NOW()
+        WHERE   seq = #{seq}
     </update>
 </mapper>

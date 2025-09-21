@@ -35,7 +35,7 @@
         )
         VALUES
         <foreach collection="req" item="i" separator=",">
-            (#{i.userSeq}, #{i.questionSeq}, #{i.optionSeq}, #{i.etcAnswer})
+            (#{userSeq}, #{i.questionSeq}, #{i.optionSeq}, #{i.etcAnswer})
         </foreach>
     </insert>
 

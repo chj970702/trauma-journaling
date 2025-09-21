@@ -1,12 +1,15 @@
 package com.deeplink.trauma_journaling.biz.controller.user
 
-import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeEmailRequest
+import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
+import com.deeplink.trauma_journaling.common.requireLogin
+import jakarta.servlet.http.HttpSession
 import org.springframework.graphql.data.method.annotation.Argument
+import org.springframework.graphql.data.method.annotation.ContextValue
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
@@ -37,17 +40,21 @@ class UserCTR(
     // 로컬 로그인
     @GraphQLPayload
     @MutationMapping
-    fun loginByLocal(@Argument req: LocalLoginRequest): BaseResponse {
-        userSVC.loginByLocal(req)
+    fun loginByLocal(@Argument req: LocalLoginRequest,
+                     @ContextValue("session") session: HttpSession): BaseResponse {
+        val userSeq = userSVC.loginByLocal(req)
+        session.setAttribute("USER_SEQ", userSeq)
 
         return BaseResponse(true, "로그인이 완료되었습니다.")
     }
 
-    // 이메일 변경
+    // 알림 받을 이메일 변경
     @GraphQLPayload
     @MutationMapping
-    fun changeEmail(@Argument req: ChangeEmailRequest): BaseResponse {
-        val count = userSVC.changeEmail(req)
+    fun changeNotiEmail(@Argument req: ChangeNotiEmailRequest,
+                    @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+        val userSeq = requireLogin(userSeq)
+        val count   = userSVC.changeNotiEmail(userSeq, req)
 
         return if (count > 0)
             BaseResponse(true, "이메일 변경이 완료되었습니다.")

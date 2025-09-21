@@ -10,8 +10,9 @@ data class UserVO(
         var provider: String? = null,           // 인증 제공
         var providerId: String? = null,         // 인증 고유 식별자
         var email: String? = null,              // 이메일
-        var password: String? = null,                 // 사용자 암호
-        override var seq: Int? = null,
+        var notificationEmail : String? = null, // 알림용 이메일
+        var password: String? = null,           // 사용자 암호
+        override var seq: Int = 0,
         override var createDate: Date? = null,
         override var updateDate: Date? = null
 ) : BaseVO(seq, createDate, updateDate)

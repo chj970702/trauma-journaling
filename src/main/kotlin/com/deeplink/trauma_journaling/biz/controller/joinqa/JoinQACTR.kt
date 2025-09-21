@@ -5,7 +5,9 @@ import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.joinqa.QuestionResponse
 import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
+import com.deeplink.trauma_journaling.common.requireLogin
 import org.springframework.graphql.data.method.annotation.Argument
+import org.springframework.graphql.data.method.annotation.ContextValue
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.graphql.data.method.annotation.QueryMapping
 import org.springframework.web.bind.annotation.RestController
@@ -22,8 +24,10 @@ class JoinQACTR(
 
     @GraphQLPayload
     @MutationMapping
-    fun saveAnswer(@Argument req: List<AnswerRequest>): BaseResponse {
-        val result = joinQASVC.saveAnswer(req)
+    fun saveAnswer(@Argument req: List<AnswerRequest>,
+                   @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+        val userSeq = requireLogin(userSeq)
+        val result  = joinQASVC.saveAnswer(userSeq, req)
 
         return if (result > 0)
             BaseResponse(true, "정보입력 저장이 완료되었습니다.")
