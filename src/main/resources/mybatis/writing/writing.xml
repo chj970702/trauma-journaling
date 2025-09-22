@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.deeplink.trauma_journaling.biz.dao.writing.WritingDAO">
+
+    <select id="existByUserAndTopic">
+        select  exists(
+            select  1
+            from    writing_apply_history
+            where   user_seq = #{userSeq} and topic_seq = #{topicSeq}
+        )
+    </select>
+
+    <select id="isWithInApplyPeriod">
+        select  now() <![CDATA[<]]> start_date
+        from    writing_topic
+        where   seq = #{topicSeq}
+    </select>
+
+    <insert id="insertApply">
+        INSERT INTO writing_apply_history
+        (user_seq,
+         topic_seq
+        )
+        VALUES
+        (#{userSeq},
+         #{topicSeq}
+        )
+    </insert>
+</mapper>
