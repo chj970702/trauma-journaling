@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
@@ -31,17 +32,13 @@ class SheetsPollingSVC(
         .appendPattern("yyyy.MM.dd")
         .optionalStart().appendLiteral('.').optionalEnd()
         .toFormatter(Locale.KOREA)
-    private fun LocalDate.toDate(): Date =
-        Date.from(this.atStartOfDay(ZoneId.systemDefault()).toInstant())
-
-    private fun parseDate(raw: String): Date {
+    private fun parseLocalDate(raw: String): LocalDate {
         val s = raw.trim()
-        if (s.isBlank()) throw AppException("날짜 데이터가 없습니다.");
-
-        return LocalDate.parse(s, formatter).toDate()
+        if (s.isBlank()) throw AppException("날짜 데이터가 없습니다.")
+        return LocalDate.parse(s, formatter)
     }
 
-    @Scheduled(cron = "0 0 5 * * *")
+    @Scheduled(cron = "0 59 00 * * *")
     fun poll() {
         val token = tokenProvider.getAccessTokenForSheet()
 
@@ -83,8 +80,12 @@ class SheetsPollingSVC(
 
         dataRows.forEachIndexed { idx, r ->
             fun get(i: Int) = r.getOrNull(i)?.toString()?.trim().orEmpty()
-            val startDate   = parseDate(get(startDate))
-            val endDate     = parseDate(get(endDate))
+            val baseStart   = parseLocalDate(get(startDate))
+            val baseEnd     = parseLocalDate(get(endDate))
+            val startDate:Date = baseStart.atTime(18, 0)
+                    .atZone(ZoneId.of("Asia/Seoul")).toInstant().let { Date.from(it) }
+            val endDate:Date   = baseEnd.plusDays(1).atTime(13, 0)
+                    .atZone(ZoneId.of("Asia/Seoul")).toInstant().let { Date.from(it) }
             val topic       = get(topic)
             val rowNo       = idx + 1         // 1번부터 시작
 
