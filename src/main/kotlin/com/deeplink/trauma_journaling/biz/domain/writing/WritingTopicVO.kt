@@ -8,6 +8,8 @@ data class WritingTopicVO (
         var topic: String ?= null,              // 주제
         var startDate: Date? = null,            // 시작일
         var endDate: Date? = null,              // 종료일
+        var capacity: Int = 0,                  // 모집 인원
+        var command: String ?= null,            // 글쓰기 지령
         override var seq: Int = 0,
         override var createDate: Date? = null,
         override var updateDate: Date? = null

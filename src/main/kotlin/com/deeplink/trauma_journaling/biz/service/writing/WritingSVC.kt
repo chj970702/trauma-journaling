@@ -15,7 +15,6 @@ class WritingSVC(
         if (writingDAO.existByUserAndTopic(topicSeq, userSeq)) throw AppException("이미 신청된 프로젝트입니다.")
         // 신청 일정 확인
         if (!writingDAO.isWithInApplyPeriod(topicSeq))         throw AppException("모집이 마감된 프로젝트입니다.\n다른 일정을 선택해주세요.")
-        // 모집인원 제한 확인 (모집중과 동일의미?)
 
         val result = writingDAO.insertApply(topicSeq, userSeq)
 

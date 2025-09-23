@@ -8,6 +8,8 @@
         <result column="TOPIC"          property="topic"        javaType="string"/>
         <result column="START_DATE"     property="startDate"    javaType="date"/>
         <result column="END_DATE"       property="endDate"      javaType="date"/>
+        <result column="CAPACITY"       property="capacity"     javaType="int"/>
+        <result column="COMMAND"        property="command"      javaType="string"/>
         <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
         <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
     </resultMap>
@@ -23,13 +25,17 @@
         (row_no,
          topic,
          start_date,
-         end_date
+         end_date,
+         capacity,
+         command
         )
         VALUES
         (#{rowNo},
          #{topic},
          #{startDate},
-         #{endDate}
+         #{endDate},
+         #{capacity},
+         #{command}
         )
     </insert>
 

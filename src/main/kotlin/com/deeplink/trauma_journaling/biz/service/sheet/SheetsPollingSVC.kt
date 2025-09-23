@@ -38,7 +38,7 @@ class SheetsPollingSVC(
         return LocalDate.parse(s, formatter)
     }
 
-    @Scheduled(cron = "0 59 00 * * *")
+    @Scheduled(cron = "0 13 21 * * *")
     fun poll() {
         val token = tokenProvider.getAccessTokenForSheet()
 
@@ -77,19 +77,24 @@ class SheetsPollingSVC(
         val startDate = header.indexOf("시작일")
         val endDate   = header.indexOf("종료일")
         val topic     = header.indexOf("주제")
+        val capacity  = header.indexOf("모집 인원")
+        val command   = header.indexOf("글쓰기 지령")
 
         dataRows.forEachIndexed { idx, r ->
             fun get(i: Int) = r.getOrNull(i)?.toString()?.trim().orEmpty()
             val baseStart   = parseLocalDate(get(startDate))
             val baseEnd     = parseLocalDate(get(endDate))
+            val topic       = get(topic)
+            val rowNo       = idx + 1   // 1번부터 시작
+            val capacity    = get(capacity).toIntOrNull() ?: 0
+            val command     = get(command)
+
             val startDate:Date = baseStart.atTime(18, 0)
                     .atZone(ZoneId.of("Asia/Seoul")).toInstant().let { Date.from(it) }
             val endDate:Date   = baseEnd.plusDays(1).atTime(13, 0)
                     .atZone(ZoneId.of("Asia/Seoul")).toInstant().let { Date.from(it) }
-            val topic       = get(topic)
-            val rowNo       = idx + 1         // 1번부터 시작
 
-            writingTopicSVC.upsertFromSheet(rowNo, topic, startDate, endDate)
+            writingTopicSVC.upsertFromSheet(rowNo, topic, startDate, endDate, capacity, command)
         }
     }
 }

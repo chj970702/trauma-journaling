@@ -13,9 +13,10 @@ class WritingTopicSVC(
 ) {
         private val log = logger()
     @Transactional(rollbackFor = [Exception::class])
-    fun upsertFromSheet(rowNo: Int, topic: String, startDate: Date, endDate: Date) {
+    fun upsertFromSheet(rowNo: Int, topic: String, startDate: Date, endDate: Date, capacity: Int, command: String) {
         val exist = writingTopicDAO.findOneByRowNo(rowNo);
-        val wt    = WritingTopicVO(rowNo=rowNo, topic=topic, startDate=startDate, endDate=endDate)
+        val wt    = WritingTopicVO(rowNo=rowNo, topic=topic, startDate=startDate, endDate=endDate,
+                                    capacity=capacity, command = command)
         if (exist == null) {
             val result = writingTopicDAO.insert(wt)
             log.info("Insert {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
