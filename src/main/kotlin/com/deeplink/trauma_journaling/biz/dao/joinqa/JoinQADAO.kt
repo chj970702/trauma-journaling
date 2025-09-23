@@ -9,4 +9,6 @@ import org.apache.ibatis.annotations.Param
 interface JoinQADAO {
     fun findAll(): List<QuestionResponse>
     fun insert(@Param("userSeq") userSeq:Int, @Param("req") req: List<AnswerRequest>): Int
+    fun countQuestion(): Int
+    fun hasAnswerAllQuestion(userSeq: Int): Boolean
 }

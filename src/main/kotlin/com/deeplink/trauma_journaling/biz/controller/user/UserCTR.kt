@@ -4,6 +4,8 @@ import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailReques
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.user.LoginResponse
+import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
 import com.deeplink.trauma_journaling.common.requireLogin
@@ -16,7 +18,8 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class UserCTR(
-        private val userSVC: UserSVC
+        private val userSVC: UserSVC,
+        private val joinQASVC: JoinQASVC
 ) {
     @GetMapping("/")
     fun home(): String = """
@@ -41,11 +44,12 @@ class UserCTR(
     @GraphQLPayload
     @MutationMapping
     fun loginByLocal(@Argument req: LocalLoginRequest,
-                     @ContextValue("session") session: HttpSession): BaseResponse {
+                     @ContextValue("session") session: HttpSession): LoginResponse {
         val userSeq = userSVC.loginByLocal(req)
         session.setAttribute("USER_SEQ", userSeq)
-
-        return BaseResponse(true, "로그인이 완료되었습니다.")
+        // TODO 약관동의
+        val hasAnswerAllQuestion = joinQASVC.hasAnswerAllQuestion(userSeq)
+        return LoginResponse(true, "로그인이 완료되었습니다.", !hasAnswerAllQuestion, false)
     }
 
     // 알림 받을 이메일 변경

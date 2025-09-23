@@ -21,7 +21,7 @@ type Mutation {
     "로컬 회원가입"
     signUpByLocal(req: LocalSignUpRequest!): MutationOutput
     "로컬 로그인"
-    loginByLocal(req: LocalLoginRequest!): MutationOutput
+    loginByLocal(req: LocalLoginRequest!): LocalLoginOutput
     "알림 이메일 변경"
     changeNotiEmail(req: changeNotiEmailRequest!): MutationOutput
     "정보입력 답변"
@@ -34,6 +34,12 @@ type Mutation {
 type MutationOutput {
     success: Boolean
     message: String
+}
+type LocalLoginOutput {
+    success: Boolean
+    message: String
+    goToJoinQA: Boolean
+    goToAgreeTerm: Boolean
 }
 "정보입력 질문"
 type QuestionResponse {
