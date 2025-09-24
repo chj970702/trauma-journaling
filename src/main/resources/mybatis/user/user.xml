@@ -59,8 +59,7 @@
     </update>
     <update id="updateNotiEmail">
         UPDATE  users
-        SET     notification_email = #{email},
-                update_date = NOW()
+        SET     notification_email = #{email}
         WHERE   seq = #{userSeq}
     </update>
 </mapper>

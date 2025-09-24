@@ -1,3 +1,13 @@
+--------------------------공통 function-------------------------
+
+--------------------------update_date trigger-------------------------
+CREATE OR REPLACE FUNCTION set_update_date() RETURNS trigger AS $$
+BEGIN
+    NEW.update_date := now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 --------------------------사용자-------------------------
 CREATE TABLE USERS
 (
@@ -11,6 +21,11 @@ CREATE TABLE USERS
     CREATE_DATE         TIMESTAMP(0)    DEFAULT CURRENT_TIMESTAMP,
     UPDATE_DATE         TIMESTAMP(0)
 );
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON USERS
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
 
 -- 인덱스 결정 필요
 
@@ -39,6 +54,11 @@ CREATE TABLE WRITING_TOPIC
     UPDATE_DATE     TIMESTAMP(0)
 );
 
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON WRITING_TOPIC
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
+
 -- 인덱스 결정 필요
 
 COMMENT ON TABLE  WRITING_TOPIC             IS '글쓰기 일정';
@@ -60,6 +80,11 @@ CREATE TABLE JOIN_QUESTION
     CREATE_DATE     TIMESTAMP(0)    DEFAULT CURRENT_TIMESTAMP,
     UPDATE_DATE     TIMESTAMP(0)
 );
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON JOIN_QUESTION
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
 
 -- 인덱스 결정 필요
 
@@ -86,6 +111,11 @@ CREATE TABLE JOIN_QUESTION_OPTION
     CREATE_DATE     TIMESTAMP(0)    DEFAULT CURRENT_TIMESTAMP,
     UPDATE_DATE     TIMESTAMP(0)
 );
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON JOIN_QUESTION_OPTION
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
 
 -- 인덱스 결정 필요
 
@@ -149,6 +179,11 @@ CREATE TABLE JOIN_QUESTION_ANSWER
 
 ALTER TABLE JOIN_QUESTION_ANSWER ADD CONSTRAINT UQ_USER_QUESTION UNIQUE (USER_SEQ, QUESTION_SEQ);
 
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON JOIN_QUESTION_ANSWER
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
+
 -- 인덱스 결정 필요
 
 COMMENT ON TABLE  JOIN_QUESTION_ANSWER                IS '정보입력 답변';
@@ -171,6 +206,11 @@ CREATE TABLE WRITING_APPLY_HISTORY
     UPDATE_DATE     TIMESTAMP(0)
 );
 
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON WRITING_APPLY_HISTORY
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
+
 -- 인덱스 결정 필요
 
 COMMENT ON TABLE  WRITING_APPLY_HISTORY                 IS '글쓰기 신청 이력';
@@ -190,6 +230,11 @@ CREATE TABLE WRITING
     CREATE_DATE     TIMESTAMP(0)    DEFAULT CURRENT_TIMESTAMP,
     UPDATE_DATE     TIMESTAMP(0)
 );
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON WRITING
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
 
 -- 인덱스 결정 필요
 

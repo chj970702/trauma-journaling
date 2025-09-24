@@ -43,8 +43,7 @@
         UPDATE  writing_topic
         SET     topic = #{topic},
                 start_date = #{startDate},
-                end_date = #{endDate},
-                update_date = NOW()
+                end_date = #{endDate}
         WHERE   row_no = #{rowNo}
     </update>
 </mapper>
