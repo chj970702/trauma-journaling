@@ -57,10 +57,10 @@
         SET     last_login_date = NOW()
         WHERE   seq = #{seq}
     </update>
-    <update id="updateEmail">
+    <update id="updateNotiEmail">
         UPDATE  users
         SET     notification_email = #{email},
                 update_date = NOW()
-        WHERE   seq = #{seq}
+        WHERE   seq = #{userSeq}
     </update>
 </mapper>

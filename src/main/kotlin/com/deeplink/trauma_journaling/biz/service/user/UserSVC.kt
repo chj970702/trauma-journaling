@@ -4,7 +4,6 @@ import com.deeplink.trauma_journaling.biz.dao.user.UserDAO
 import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
 import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
-import com.deeplink.trauma_journaling.biz.dto.request.user.LocalLoginRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.exception.AppException
 import jakarta.validation.Valid
@@ -37,9 +36,9 @@ class UserSVC(
     }
 
     @Transactional
-    fun loginByLocal(req : LocalLoginRequest): Int {
-        val user = userDAO.findLocalByEmail(req.email) ?:          throw AppException("등록되지 않은 이메일입니다.")
-        if (!passwordEncoder.matches(req.password, user.password)) throw AppException("비밀번호를 확인해주세요.")
+    fun loginByLocal(email: String, password: String): Int {
+        val user = userDAO.findLocalByEmail(email) ?:          throw AppException("등록되지 않은 이메일입니다.")
+        if (!passwordEncoder.matches(password, user.password)) throw AppException("비밀번호를 확인해주세요.")
 
         updateLastLogin(user);
         return user.seq
@@ -76,8 +75,8 @@ class UserSVC(
 
 
     @Transactional
-    fun changeNotiEmail(seq: Int, @Valid req: ChangeNotiEmailRequest): Int {
-        return userDAO.updateEmail(seq, req.email)
+    fun changeNotiEmail(userSeq: Int, @Valid req: ChangeNotiEmailRequest): Int {
+        return userDAO.updateNotiEmail(userSeq, req.email)
     }
 
     @Transactional
