@@ -32,7 +32,10 @@ class UserSVC(
         if (hasInvalidPassword(req.password))    throw AppException("비밀번호에 허용되지 않는 문자가 포함되어 있습니다.")
 
         val encodedPassword = passwordEncoder.encode(req.password)      // 비밀번호 해싱
-        return insert(UserVO(email = req.email, password = encodedPassword, provider = AuthProvider.LOCAL.toString().lowercase()))
+        val newUser = UserVO(email = req.email, password = encodedPassword, provider = AuthProvider.LOCAL.toString().lowercase())
+        insert(newUser)
+
+        return newUser.seq
     }
 
     @Transactional

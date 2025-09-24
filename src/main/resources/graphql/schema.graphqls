@@ -19,9 +19,9 @@ type Query {
 # Write
 type Mutation {
     "로컬 회원가입"
-    signUpByLocal(req: LocalSignUpRequest!): MutationOutput
+    signUpByLocal(req: LocalSignUpRequest!): LoginOutput
     "로컬 로그인"
-    loginByLocal(email: String!, password: String!): LocalLoginOutput
+    loginByLocal(email: String!, password: String!): LoginOutput
     "알림 이메일 변경"
     changeNotiEmail(req: changeNotiEmailRequest!): MutationOutput
     "정보입력 답변"
@@ -38,7 +38,7 @@ type MutationOutput {
     message: String
 }
 "로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)"
-type LocalLoginOutput {
+type LoginOutput {
     success: Boolean
     message: String
     goToJoinQA: Boolean

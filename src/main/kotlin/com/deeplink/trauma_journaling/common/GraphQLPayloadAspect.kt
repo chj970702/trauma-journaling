@@ -7,6 +7,8 @@ import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.reflect.MethodSignature
 import org.springframework.stereotype.Component
+import kotlin.reflect.KParameter
+import kotlin.reflect.full.primaryConstructor
 
 
 @Target(AnnotationTarget.FUNCTION)
@@ -42,9 +44,18 @@ class GraphQLPayloadAspect {
     }
 
     private fun toPayload(pjp: ProceedingJoinPoint, message: String): Any {
-        val methodSignature = pjp.signature as MethodSignature
-        val returnType = methodSignature.returnType.kotlin
-        val ctor = returnType.constructors.first { it.parameters.size >= 2 } // (success, message)
-        return ctor.call(false, message)
+        val kClass = (pjp.signature as MethodSignature).returnType.kotlin
+        val ctor = kClass.primaryConstructor ?: kClass.constructors.first()
+
+        val args = mutableMapOf<KParameter, Any?>()
+        ctor.parameters.forEach { p ->
+            when (p.name) {
+                "success" -> args[p] = false
+                "message" -> args[p] = message
+                // 나머지는 기본값이 있으면 omit
+                else -> { /* omit */ }
+            }
+        }
+        return ctor.callBy(args)
     }
 }

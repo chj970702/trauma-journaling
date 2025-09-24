@@ -41,13 +41,15 @@ class UserCTR(
     // 로컬 회원가입
     @GraphQLPayload
     @MutationMapping
-    fun signUpByLocal(@Argument req: LocalSignupRequest): BaseResponse {
-        val count = userSVC.signUpByLocal(req)
+    fun signUpByLocal(@Argument req: LocalSignupRequest,
+                      @ContextValue("session") session: HttpSession): LoginResponse {
+        val userSeq = userSVC.signUpByLocal(req)
+        session.setAttribute("USER_SEQ", userSeq)
 
-        return if (count > 0)
-            BaseResponse(true, "회원가입이 완료되었습니다.")
+        return if (userSeq != null)
+            LoginResponse(true, "회원가입이 완료되었습니다.", true, true)
         else
-            BaseResponse(false, "회원가입에 실패했습니다.")
+            LoginResponse(false, "회원가입에 실패했습니다.", true, true)
     }
 
     // 로컬 로그인
