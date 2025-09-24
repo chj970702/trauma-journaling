@@ -13,11 +13,14 @@ import org.springframework.stereotype.Component
 annotation class GraphQLPayload
 
 /**
- *  GraphQL 표준 에러 응답 포맷이 아닌 커스텀 포맷으로
+ *  에러 발생 시 GraphQL 표준 에러 응답 포맷이 아닌 커스텀 포맷으로
  */
 @Aspect
 @Component
 class GraphQLPayloadAspect {
+
+    private val log = logger()
+
     @Around("@annotation(GraphQLPayload)")
     fun wrap(pjp: ProceedingJoinPoint): Any {
         return try {
@@ -32,6 +35,9 @@ class GraphQLPayloadAspect {
              */
             val msg = e.constraintViolations.firstOrNull()?.message ?: "유효성 검사 실패"
             toPayload(pjp, msg)
+        } catch (t: Throwable) {    // 최상위 예외 타입 (위에서 안잡힌 모든 에러 다 잡아서 동일포맷으로)
+            log.error(t.message)
+            toPayload(pjp, "일시적인 오류가 발생했습니다.")
         }
     }
 
