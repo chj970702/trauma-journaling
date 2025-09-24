@@ -21,13 +21,15 @@ type Mutation {
     "로컬 회원가입"
     signUpByLocal(req: LocalSignUpRequest!): MutationOutput
     "로컬 로그인"
-    loginByLocal(req: LocalLoginRequest!): LocalLoginOutput
+    loginByLocal(email: String!, password: String!): LocalLoginOutput
     "알림 이메일 변경"
     changeNotiEmail(req: changeNotiEmailRequest!): MutationOutput
     "정보입력 답변"
     saveAnswer(req: [AnswerRequest!]!): MutationOutput
     "글쓰기 신청"
     applyWriting(topicSeq: Int!): MutationOutput
+    "글쓰기"
+    saveWriting(content: String!, topicSeq: Int!): MutationOutput
 }
 
 "Mutation 공통 응답"
@@ -35,6 +37,7 @@ type MutationOutput {
     success: Boolean
     message: String
 }
+"로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)"
 type LocalLoginOutput {
     success: Boolean
     message: String
@@ -58,11 +61,6 @@ input LocalSignUpRequest {
     email: String!
     password: String!
     passwordConfirm: String!
-}
-"로컬 로그인 요청"
-input LocalLoginRequest {
-    email: String!
-    password: String!
 }
 "알림 이메일 변경 요청"
 input changeNotiEmailRequest {
