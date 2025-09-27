@@ -1,4 +1,4 @@
-package com.deeplink.trauma_journaling.config
+package com.deeplink.trauma_journaling.config.security
 
 import com.deeplink.trauma_journaling.biz.service.user.CustomOAuth2UserSVC
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC

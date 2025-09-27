@@ -1,4 +1,4 @@
-package com.deeplink.trauma_journaling.config
+package com.deeplink.trauma_journaling.config.crypto
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

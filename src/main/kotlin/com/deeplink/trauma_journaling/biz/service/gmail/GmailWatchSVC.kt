@@ -1,6 +1,6 @@
 package com.deeplink.trauma_journaling.biz.service.gmail
 
-import com.deeplink.trauma_journaling.config.GoogleTokenProvider
+import com.deeplink.trauma_journaling.config.google.GoogleTokenProvider
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders

@@ -1,4 +1,4 @@
-package com.deeplink.trauma_journaling.config
+package com.deeplink.trauma_journaling.config.google
 
 import com.google.auth.oauth2.GoogleCredentials
 import org.springframework.beans.factory.annotation.Qualifier
