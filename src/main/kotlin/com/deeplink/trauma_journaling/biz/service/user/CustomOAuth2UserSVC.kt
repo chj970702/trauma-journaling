@@ -1,6 +1,6 @@
 package com.deeplink.trauma_journaling.biz.service.user
 
-import com.deeplink.trauma_journaling.biz.domain.user.OAuth2UserInfoFactory
+import com.deeplink.trauma_journaling.biz.obj.user.OAuth2UserInfoFactory
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService

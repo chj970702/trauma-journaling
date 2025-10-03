@@ -5,7 +5,7 @@ import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.joinqa.QuestionResponse
 import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
-import com.deeplink.trauma_journaling.common.requireLogin
+import com.deeplink.trauma_journaling.biz.toplevel.requireLogin
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.ContextValue
 import org.springframework.graphql.data.method.annotation.MutationMapping

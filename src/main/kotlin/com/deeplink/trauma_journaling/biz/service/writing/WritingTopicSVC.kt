@@ -11,7 +11,7 @@ import java.util.*
 class WritingTopicSVC(
     private val writingTopicDAO: WritingTopicDAO
 ) {
-        private val log = logger()
+    private val log = logger()
     @Transactional(rollbackFor = [Exception::class])
     fun upsertFromSheet(rowNo: Int, topic: String, startDate: Date, endDate: Date, capacity: Int, command: String) {
         val exist = writingTopicDAO.findOneByRowNo(rowNo);

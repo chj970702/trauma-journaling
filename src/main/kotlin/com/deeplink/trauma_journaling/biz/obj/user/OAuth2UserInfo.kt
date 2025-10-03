@@ -1,4 +1,6 @@
-package com.deeplink.trauma_journaling.biz.domain.user
+package com.deeplink.trauma_journaling.biz.obj.user
+
+import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 
 interface OAuth2UserInfo {
     val provider: AuthProvider
