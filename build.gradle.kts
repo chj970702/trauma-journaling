@@ -35,13 +35,24 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-jdbc")
 	runtimeOnly("org.postgresql:postgresql:42.7.4")
 
+	// graphql
 	implementation("com.graphql-java-kickstart:graphiql-spring-boot-starter:11.1.0")
 	implementation("org.springframework.boot:spring-boot-starter-graphql")
+
+	// AMQP (RabbitMQ)
+	implementation("org.springframework.boot:spring-boot-starter-amqp")
+
+	// Health Check
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
 
 	// Social Login
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.boot:spring-boot-starter-web")
+
+	// LLM
+	implementation("com.squareup.okhttp3:okhttp:4.12.0")
+	implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
 
 	// password encoding
 	implementation("org.springframework.security:spring-security-crypto")

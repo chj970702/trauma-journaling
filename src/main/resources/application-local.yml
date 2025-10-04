@@ -15,6 +15,12 @@ spring:
     password: deep1212!@#
     driver-class-name: org.postgresql.Driver
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: deep1212!@#
+
   security:
     oauth2:
       client:
@@ -52,11 +58,27 @@ spring:
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
 
+# GPT API KEY
+gpt:
+  api:
+    key: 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
+
+# RabbitMQ 설정
+mq:
+  exchange: llm.exchange
+  routingKey: llm.routingKey
+  queue: llm.job.q
+  dlx:
+    exchange: llm.dlx.exchange
+    routingKey: llm.dlx.routingKey
+  dlq: llm.dlq.q
+
 mybatis:
   mapper-locations: classpath*:mybatis/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
   type-aliases-package: com.deeplink.trauma_journaling.biz.domain
+
 
 # 구글 시트 API
 google:
@@ -79,5 +101,3 @@ front:
   url:
     success: "http://localhost:3000"
     fail: "http://localhost:3000/fail"
-
-# 소셜 로그인 실패시 리다이렉트 url

@@ -2,6 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.writing.WritingDAO">
+    <resultMap id="WritingFilter" type="WritingFilter">
+        <id     column="seq"                property="writingSeq"           javaType="int"/>
+        <result column="topic_seq"          property="topicSeq"             javaType="int"/>
+        <result column="user_seq"           property="userSeq"              javaType="int"/>
+        <result column="content"            property="content"              javaType="string"/>
+    </resultMap>
     <select id="existByUserAndTopic">
         select  exists(
             select  1
@@ -14,6 +20,26 @@
         select  now() <![CDATA[<]]> start_date
         from    writing_topic
         where   seq = #{topicSeq}
+    </select>
+
+    <select id="getLatestUpTo4PerUserTopic" resultMap="WritingFilter">
+        WITH writing_filtered AS (
+            SELECT  wr.*
+            FROM    writing wr
+                    JOIN writing_topic tp ON wr.topic_seq = tp.seq
+            WHERE   now() BETWEEN tp.start_date AND tp.end_date
+        )
+        SELECT  *
+        FROM    (
+                     SELECT writing_filtered.*,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY writing_filtered.user_seq, writing_filtered.topic_seq
+                                ORDER BY writing_filtered.create_date DESC
+                            ) AS rn
+                     FROM writing_filtered
+                ) t
+        WHERE   t.rn <![CDATA[<=]]> 4
+        ORDER BY t.topic_seq, t.user_seq, t.create_date
     </select>
 
     <insert id="insertApply">

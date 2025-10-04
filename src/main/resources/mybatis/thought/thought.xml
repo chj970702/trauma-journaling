@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.deeplink.trauma_journaling.biz.dao.thought.ThoughtDAO">
+    <resultMap id="Thought" type="ThoughtVO">
+        <id     column="seq"                property="seq"                  javaType="int"/>
+        <result column="job_id"             property="jobId"                javaType="string"/>
+        <result column="user_seq"           property="userSeq"              javaType="int"/>
+        <result column="topic_seq"          property="topicSeq"             javaType="int"/>
+        <result column="html"               property="html"                 javaType="string"/>
+        <result column="question"           property="question"             javaType="string"/>
+        <result column="model"              property="model"                javaType="string"/>
+        <result column="latency"            property="latency"              javaType="double"/>
+        <result column="create_date"        property="createDate"           javaType="date"/>
+        <result column="update_date"        property="updateDate"           javaType="date"/>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT INTO thought
+        (job_id,
+         user_seq,
+         topic_seq,
+         html,
+         question,
+         model,
+         latency
+        )
+        VALUES
+        (#{jobId},
+         #{userSeq},
+         #{topicSeq},
+         #{html},
+         #{question},
+         #{model},
+         #{latency}
+        )
+    </insert>
+</mapper>
