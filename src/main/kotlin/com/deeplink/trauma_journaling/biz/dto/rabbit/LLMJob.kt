@@ -4,5 +4,5 @@ data class LLMJob(
         val prompt: String,
         val userSeq: Int,
         val topicSeq: Int,
-        var jobId: String
+        val jobId: String
 )
