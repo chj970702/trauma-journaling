@@ -35,7 +35,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-jdbc")
 	runtimeOnly("org.postgresql:postgresql:42.7.4")
 
-	// graphql
+	// GraphQL
 	implementation("com.graphql-java-kickstart:graphiql-spring-boot-starter:11.1.0")
 	implementation("org.springframework.boot:spring-boot-starter-graphql")
 

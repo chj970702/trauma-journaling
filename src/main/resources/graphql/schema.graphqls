@@ -2,7 +2,7 @@
 # !는 필수 key,
 # [1] !가 붙어있는 key를 누락시키면 graphql 스키마에서 에러
 # [2] !가 붙어있는 key 값을 null로 보내면 graphql 스키마에서 에러
-# Controller 메소드 query/mutation 명이 동일해야함!!
+# Controller 메소드 query/mutation 명이 동일하면 자동 매핑됨
 schema {
     query: Query
     mutation: Mutation
@@ -10,67 +10,99 @@ schema {
 
 # Read
 type Query {
-    "정보입력 질문/옵션"
+    # 정보입력 질문/옵션
     getJoinQuestion: [QuestionResponse]
-    "로그인 여부"
-    isLogin: MutationOutput
+    # 로그인 여부
+    isLogin: BaseOutput
+    # 신청한 프로젝트 목록
+    getWritingParticipation: [WritingResponse]
+    # 마음기록 질문/옵션
+    getFeelingQuestion: [FeelingQuestionResponse]
+    # 마음기록 답변 여부
+    hasAnswerAllQuestion(topicSeq:Int!): BaseOutput
 }
 
 # Write
 type Mutation {
-    "로컬 회원가입"
-    signUpByLocal(req: LocalSignUpRequest!): LoginOutput
-    "로컬 로그인"
+    # 로컬 회원가입
+    signUpByLocal(req: localSignUpRequest!): LoginOutput
+    # 로컬 로그인
     loginByLocal(email: String!, password: String!): LoginOutput
-    "알림 이메일 변경"
-    changeNotiEmail(req: changeNotiEmailRequest!): MutationOutput
-    "정보입력 답변"
-    saveAnswer(req: [AnswerRequest!]!): MutationOutput
-    "글쓰기 신청"
-    applyWriting(topicSeq: Int!): MutationOutput
-    "글쓰기"
-    saveWriting(content: String!, topicSeq: Int!): MutationOutput
+    # 알림 이메일 변경
+    changeNotiEmail(req: changeNotiEmailRequest!): BaseOutput
+    # 정보입력 답변
+    saveAnswer(req: [answerRequest!]!): BaseOutput
+    # 글쓰기 신청
+    applyWriting(topicSeq: Int!): BaseOutput
+    # 글쓰기
+    saveWriting(content: String!, topicSeq: Int!): BaseOutput
+    # 마음기록 답변
+    saveFeelingAnswer(req: [feelingAnswerRequest!]!): BaseOutput
 }
 
-"Mutation 공통 응답"
-type MutationOutput {
+# Mutation 공통 응답
+type BaseOutput {
     success: Boolean
     message: String
 }
-"로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)"
+# 로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)
 type LoginOutput {
     success: Boolean
     message: String
     goToJoinQA: Boolean
     goToAgreeTerm: Boolean
 }
-"정보입력 질문"
+# 정보입력 질문
 type QuestionResponse {
     questionSeq: Int
     question: String
     options: [OptionResponse]
 }
-"정보입력 옵션"
+# 정보입력 옵션
 type OptionResponse {
     optionSeq: Int
     option: String
     etcYn: String
 }
-"로컬 회원가입 요청"
-input LocalSignUpRequest {
+# 마음기록 질문
+type FeelingQuestionResponse {
+    questionSeq: Int
+    question: String
+    options: [FeelingOptionResponse]
+}
+# 마음기록 옵션
+type FeelingOptionResponse {
+    optionSeq: Int
+    option: String
+}
+# 참여 프로젝트 목록
+type WritingResponse {
+    topicSeq: Int
+    startLabel: String
+    endLabel: String
+    topic: String
+    status: String
+}
+# 로컬 회원가입 요청
+input localSignUpRequest {
     email: String!
     password: String!
     passwordConfirm: String!
 }
-"알림 이메일 변경 요청"
+# 알림 이메일 변경 요청
 input changeNotiEmailRequest {
     email: String!
 }
-"정보입력 답변"
-input AnswerRequest {
+# 정보입력 답변
+input answerRequest {
     questionSeq: Int!
     optionSeq: Int!
     etcAnswer: String
+}
+# 마음기록 답변
+input feelingAnswerRequest {
+    questionSeq: Int!
+    optionSeq: Int!
 }
 
 

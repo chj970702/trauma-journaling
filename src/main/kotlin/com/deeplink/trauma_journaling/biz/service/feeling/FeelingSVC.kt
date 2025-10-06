@@ -1,0 +1,30 @@
+package com.deeplink.trauma_journaling.biz.service.feeling
+
+import com.deeplink.trauma_journaling.biz.dao.feeling.FeelingDAO
+import com.deeplink.trauma_journaling.biz.dto.request.feeling.FeelingAnswerRequest
+import com.deeplink.trauma_journaling.biz.dto.response.feeling.FeelingQuestionResponse
+import com.deeplink.trauma_journaling.exception.AppException
+import jakarta.validation.Valid
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class FeelingSVC(
+        private val feelingDAO: FeelingDAO
+) {
+    @Transactional(readOnly = true)
+    fun getFeelingQuestion(): List<FeelingQuestionResponse> {
+        return feelingDAO.findAll()
+    }
+
+    @Transactional
+    fun saveFeelingAnswer(userSeq: Int, @Valid req: List<FeelingAnswerRequest>): Int {
+        if (req.size != feelingDAO.countQuestion()) throw AppException("전체 질문 수와 제출한 답변 수가 일치하지 않습니다.")
+        return feelingDAO.insert(userSeq, req)
+    }
+
+    @Transactional(readOnly = true)
+    fun hasAnswerAllQuestion(userSeq:Int, topicSeq:Int): Boolean {
+        return feelingDAO.hasAnswerAllQuestion(userSeq, topicSeq)
+    }
+}

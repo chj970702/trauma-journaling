@@ -21,7 +21,7 @@ class JoinQASVC(
 
     @Transactional
     fun saveAnswer(userSeq: Int, @Valid req: List<AnswerRequest>): Int {
-        if (req.size != joinQADAO.countQuestion()) throw AppException("비어있는 답변이 있습니다.")
+        if (req.size != joinQADAO.countQuestion()) throw AppException("전체 질문 수와 제출한 답변 수가 일치하지 않습니다.")
         return joinQADAO.insert(userSeq, req)
     }
 

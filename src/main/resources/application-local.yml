@@ -8,6 +8,9 @@ spring:
   graphql:
     graphiql:
       enabled: true
+#    schema:
+#      inspection:
+#        enabled: false
 
   datasource:
     url: jdbc:postgresql://localhost:5432/deeplink_db
@@ -101,3 +104,5 @@ front:
   url:
     success: "http://localhost:3000"
     fail: "http://localhost:3000/fail"
+
+# 소셜 로그인 실패시 리다이렉트 url
