@@ -1,15 +1,17 @@
 package com.deeplink.trauma_journaling.biz.controller.writing
 
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingResponse
 import com.deeplink.trauma_journaling.biz.service.writing.WritingSVC
 import com.deeplink.trauma_journaling.common.GraphQLPayload
 import com.deeplink.trauma_journaling.biz.toplevel.requireLogin
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.ContextValue
 import org.springframework.graphql.data.method.annotation.MutationMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.graphql.data.method.annotation.QueryMapping
+import org.springframework.stereotype.Controller
 
-@RestController
+@Controller
 class WritingCTR(
         private val writingSVC: WritingSVC
 ) {
@@ -38,5 +40,12 @@ class WritingCTR(
             BaseResponse(true, "글쓰기가 완료되었습니다.")
         else
             BaseResponse(false, "글쓰기에 실패했습니다.")
+    }
+
+    @QueryMapping
+    fun getWritingParticipation(@ContextValue("userSeq", required = false) userSeq: Int?): List<WritingResponse> {
+        val userSeq = requireLogin(userSeq)
+
+        return writingSVC.getWritingParticipation(userSeq)
     }
 }

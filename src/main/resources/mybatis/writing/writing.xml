@@ -16,6 +16,20 @@
         )
     </select>
 
+    <select id="getWritingParticipation" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.WritingResponse">
+        select  wt.seq          topicSeq,
+                wt.start_date   startDate,
+                wt.end_date     endDate,
+                wt.topic        topic,
+                CASE
+                    WHEN NOW() <![CDATA[<]]> wt.start_date THEN '시작 전'
+                    WHEN NOW() BETWEEN wt.start_date AND wt.end_date THEN '진행 중'
+                    WHEN NOW() <![CDATA[>]]> wt.end_date THEN '종료'
+                END AS status
+        from    writing_topic wt inner join writing_apply_history wah
+            on wah.user_seq = #{userSeq} and wah.topic_SEQ = wt.seq;
+    </select>
+
     <select id="isWithInApplyPeriod">
         select  now() <![CDATA[<]]> start_date
         from    writing_topic

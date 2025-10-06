@@ -1,15 +1,23 @@
 package com.deeplink.trauma_journaling.biz.service.writing
 
 import com.deeplink.trauma_journaling.biz.dao.writing.WritingDAO
+import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingResponse
 import com.deeplink.trauma_journaling.exception.AppException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.util.HtmlUtils
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 class WritingSVC(
         private val writingDAO: WritingDAO
 ) {
+    private val KST = ZoneId.of("Asia/Seoul")
+    private val DTF = DateTimeFormatter.ofPattern("MM.dd.E", Locale.KOREAN)
+    private fun Date.toLabel(): String = toInstant().atZone(KST).format(DTF)  // 05.17.금
+
     @Transactional
     fun applyWriting(topicSeq: Int, userSeq: Int): Int {
         // 이미 신청한 프로젝트 확인
@@ -20,6 +28,16 @@ class WritingSVC(
         val result = writingDAO.insertApply(topicSeq, userSeq)
 
         return result
+    }
+
+    @Transactional(readOnly = true)
+    fun getWritingParticipation(userSeq: Int): List<WritingResponse> {
+        val list = writingDAO.getWritingParticipation(userSeq)
+        list.forEach { w->
+            w.startLabel = w.startDate?.toLabel()
+            w.endLabel   = w.endDate?.toLabel()
+        }
+        return list
     }
 
     @Transactional
