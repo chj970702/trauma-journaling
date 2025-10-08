@@ -6,29 +6,21 @@ import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.user.LoginResponse
 import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
-import com.deeplink.trauma_journaling.common.GraphQLPayload
 import com.deeplink.trauma_journaling.biz.toplevel.requireLogin
+import com.deeplink.trauma_journaling.common.GraphQLPayload
 import jakarta.servlet.http.HttpSession
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.ContextValue
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.graphql.data.method.annotation.QueryMapping
 import org.springframework.stereotype.Controller
-import org.springframework.web.bind.annotation.GetMapping
 
 @Controller
 class UserCTR(
         private val userSVC: UserSVC,
         private val joinQASVC: JoinQASVC
 ) {
-    @GetMapping("/")
-    fun home(): String = """
-        <a href="/oauth2/authorization/google">구글 로그인</a>
-        <a href="/oauth2/authorization/naver">네이버 로그인</a>
-        <a href="/oauth2/authorization/kakao">카카오 로그인</a>
-    """.trimIndent()
-
-    // 로그인 확인 API
+    // 로그인 확인
     @GraphQLPayload
     @QueryMapping
     fun isLogin(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
