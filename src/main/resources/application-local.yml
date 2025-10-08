@@ -106,3 +106,12 @@ front:
     fail: "http://localhost:3000/fail"
 
 # 소셜 로그인 실패시 리다이렉트 url
+
+# Slack Notification
+slack:
+  botToken: xoxb-9344653053029-9664356044657-zOwx3HPFLd9tU6OxXTKvuGqh # Slack Bot User OAuth Token
+  channel:  C09K7FE7KRR                                               # 업로드 채널 ID
+
+app:
+  export:
+    tmpDir: /tmp/exports       # 임시 CSV 저장 경로

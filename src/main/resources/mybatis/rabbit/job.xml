@@ -3,7 +3,7 @@
 
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.rabbit.RabbitJobDAO">
     <insert id="insert">
-        INSERT INTO RABBITMQ_JOB
+        INSERT INTO rabbitmq_job
         (job_id,
          status,
          attempt,
@@ -18,4 +18,16 @@
          #{errorMsg}
         )
     </insert>
+    <update id="update">
+        UPDATE  rabbitmq_job
+        SET     status  = #{status},
+                attempt = #{attempt},
+                error_msg = #{errorMsg}
+        WHERE   job_id  = #{jobId}
+    </update>
+    <update id="updateRunning">
+        UPDATE  rabbitmq_job
+        SET     status  = 'RUNNING'
+        WHERE   job_id  = #{jobId} AND status = 'QUEUE'
+    </update>
 </mapper>

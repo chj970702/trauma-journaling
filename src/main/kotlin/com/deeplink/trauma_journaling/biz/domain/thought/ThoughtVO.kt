@@ -4,6 +4,7 @@ import com.deeplink.trauma_journaling.biz.domain.BaseVO
 import java.util.*
 
 data class ThoughtVO(
+        var batchId: String? = null,
         var jobId: String? = null,              // uuid
         var userSeq: Int = 0,                   // 사용자 일련번호
         var topicSeq: Int = 0,                  // 글쓰기 주제 일련번호

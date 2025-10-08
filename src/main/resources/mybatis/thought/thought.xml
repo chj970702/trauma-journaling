@@ -4,6 +4,7 @@
 <mapper namespace="com.deeplink.trauma_journaling.biz.dao.thought.ThoughtDAO">
     <resultMap id="Thought" type="ThoughtVO">
         <id     column="seq"                property="seq"                  javaType="int"/>
+        <result column="batch_id"           property="batchId"              javaType="string"/>
         <result column="job_id"             property="jobId"                javaType="string"/>
         <result column="user_seq"           property="userSeq"              javaType="int"/>
         <result column="topic_seq"          property="topicSeq"             javaType="int"/>
@@ -17,7 +18,8 @@
 
     <insert id="insert">
         INSERT INTO thought
-        (job_id,
+        (batch_id,
+         job_id,
          user_seq,
          topic_seq,
          html,
@@ -26,7 +28,8 @@
          latency
         )
         VALUES
-        (#{jobId},
+        (#{batchId},
+         #{jobId},
          #{userSeq},
          #{topicSeq},
          #{html},
@@ -35,4 +38,18 @@
          #{latency}
         )
     </insert>
+
+    <select id="getThoughtByBatch" resultMap="Thought">
+        SELECT  *
+        FROM    thought
+        WHERE   batch_id = #{batchId}
+        ORDER BY topic_seq, user_seq
+    </select>
+
+    <update id="updateHtmlAndQuestion">
+        UPDATE  thought
+        SET     html = #{html},
+                question = #{question}
+        WHERE   seq = #{seq}
+    </update>
 </mapper>

@@ -6,7 +6,7 @@ import java.util.*
 
 data class RabbitJobVO(
         var jobId: String? = null,              // uuid
-        var status: Status = Status.QUEUED,     // job 상태
+        var status: Status = Status.QUEUE,     // job 상태
         var attempt: Int = 0,                   // 시도 횟수 (1부터 시작)
         var maxAttempt: Int = 0,                // 시도 횟수 최대
         var errorMsg: String? = null,           // 에러 메시지
@@ -14,5 +14,5 @@ data class RabbitJobVO(
         override var createDate: Date? = null,
         override var updateDate: Date? = null
 ): BaseVO(seq, createDate, updateDate) {
-    enum class Status { QUEUED, RUNNING, SUCCESS, FAILED }
+    enum class Status { QUEUE, RUNNING, SUCCESS, FAILED }
 }

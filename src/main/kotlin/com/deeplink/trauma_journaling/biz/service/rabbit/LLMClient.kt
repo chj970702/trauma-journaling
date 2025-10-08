@@ -21,10 +21,10 @@ class LLMClient(
     private val http    = OkHttpClient.Builder()
             .callTimeout(20, TimeUnit.SECONDS)      // TCP 연결
             .writeTimeout(20, TimeUnit.SECONDS)     // 요청 바디 쓰기
-            .readTimeout(30, TimeUnit.SECONDS)      // 응답 바디/헤더 읽기
+            .readTimeout(50, TimeUnit.SECONDS)      // 응답 바디/헤더 읽기
             .callTimeout(120, TimeUnit.SECONDS)     // 전체 호출 상한
             .retryOnConnectionFailure(true)
-            .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))  // 서버가 HTTP2 지원하면 연결, 지원안하면 HTTP1.1로 fallback
+            .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))  // 서버가 HTTP2 지원하면 연결, 지원안하면 HTTP1.1로
             .build()
     private val model: String = "gpt-4.1-mini"
     fun infer(jobId: String, prompt: String): LLMJobResult {

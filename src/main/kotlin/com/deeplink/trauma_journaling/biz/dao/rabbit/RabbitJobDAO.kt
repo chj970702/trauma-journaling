@@ -6,4 +6,5 @@ import org.apache.ibatis.annotations.Mapper
 
 @Mapper
 interface RabbitJobDAO : DefaultDAO<RabbitJobVO> {
+    fun updateRunning(jobId: String, status: RabbitJobVO.Status): Int
 }

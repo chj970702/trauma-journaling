@@ -26,14 +26,14 @@ class SecurityConfig(
     fun filterChain(http: HttpSecurity): SecurityFilterChain =
         http
             .csrf { csrf ->
-                csrf.ignoringRequestMatchers("/graphql", "/callback/gmail")
+                csrf.ignoringRequestMatchers("/graphql", "/callback/gmail", "/slack/events")
             }   // 예외로 csrf 검사 안하도록
             .formLogin { it.disable() } // 폼 로그인 미사용
             .authorizeHttpRequests {
                 it.requestMatchers("/", "/oauth2/**").permitAll()
                 it.requestMatchers("/graphiql", "/graphql").permitAll()
                 it.requestMatchers("/callback/gmail").permitAll()
-                it.requestMatchers("/test").permitAll()
+                it.requestMatchers("/slack/events").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2Login { oauth ->

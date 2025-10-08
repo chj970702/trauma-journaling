@@ -54,6 +54,12 @@ dependencies {
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
 
+	// CSV
+	implementation("org.apache.commons:commons-csv:1.11.0")
+
+	// Slack Web API
+	implementation("com.slack.api:slack-api-client:1.42.0")
+
 	// password encoding
 	implementation("org.springframework.security:spring-security-crypto")
 

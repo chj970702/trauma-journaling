@@ -6,13 +6,32 @@
         UPDATE  rabbitmq_job_batch
         SET     success = success + 1
         WHERE   batch_id = #{batchId} AND status = 'RUNNING'
-        RETURNING (success + fail) = total AS finished;
+        RETURNING (success + fail) = total AS finished
+    </select>
+    <select id="incFailAndCheckComplete">
+        UPDATE  rabbitmq_job_batch
+        SET     fail = fail + 1
+        WHERE   batch_id = #{batchId} AND status = 'RUNNING'
+        RETURNING (success + fail) = total AS finished
     </select>
 
-    <update id="updateWhenComplete">
+    <select id="getResult" resultType="map">
+        SELECT  total, success, fail
+        FROM    rabbitmq_job_batch
+        WHERE   batch_id = #{batchId}
+    </select>
+
+    <update id="updateDone">
         UPDATE  rabbitmq_job_batch
         SET     status = #{status},
                 completed_date = now()
+        WHERE   batch_id = #{batchId}
+    </update>
+
+    <update id="updateNotifyStatus">
+        UPDATE  rabbitmq_job_batch
+        SET     notify_yn = 'Y',
+                notified_date = now()
         WHERE   batch_id = #{batchId}
     </update>
 
@@ -22,8 +41,8 @@
          total
         )
         VALUES
-            (#{batchId},
-             #{total}
-            )
+        (#{batchId},
+         #{total}
+        )
     </insert>
 </mapper>

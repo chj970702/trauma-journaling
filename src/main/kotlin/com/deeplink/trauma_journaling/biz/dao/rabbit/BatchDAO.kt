@@ -7,5 +7,8 @@ import org.apache.ibatis.annotations.Mapper
 @Mapper
 interface BatchDAO : DefaultDAO<BatchVO> {
     fun incSuccessAndCheckComplete(batchId: String): Boolean
-    fun updateWhenComplete(batchId: String, status: BatchVO.Status)
+    fun incFailAndCheckComplete(batchId: String): Boolean
+    fun updateDone(batchId: String, status: BatchVO.Status)
+    fun getResult(batchId: String): Map<String, Int>
+    fun updateNotifyStatus(batchId: String)
 }
