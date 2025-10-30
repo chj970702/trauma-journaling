@@ -1,7 +1,9 @@
 package com.deeplink.trauma_journaling.biz.service.rabbit
 
 import com.deeplink.trauma_journaling.biz.dto.rabbit.LLMJobResult
-import com.deeplink.trauma_journaling.common.logger
+import com.deeplink.trauma_journaling.exception.rabbit.NonRetryableException
+import com.deeplink.trauma_journaling.exception.rabbit.RetryableException
+import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -10,6 +12,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 @Component
@@ -29,36 +32,48 @@ class LLMClient(
     private val model: String = "gpt-4.1-mini"
     fun infer(jobId: String, prompt: String): LLMJobResult {
         val started  = System.nanoTime()
-        val bodyJson = mapOf(
+        try {
+            val bodyJson = mapOf(
                 "model" to model,
                 "messages" to listOf(
-                        mapOf("role" to "user", "content" to prompt)
+                    mapOf("role" to "user", "content" to prompt)
                 ),
                 "temperature" to 0.7
-        )
-        val reqBody = mapper.writeValueAsString(bodyJson).toRequestBody("application/json; charset=utf-8".toMediaType())
-        val request = Request.Builder()
-                    .url("https://api.openai.com/v1/chat/completions")
-                    .header("Authorization", "Bearer $apiKey")
-                    .header("Content-Type", "application/json")
-                    .post(reqBody)
-                    .build()
+            )
+            val reqBody = mapper.writeValueAsString(bodyJson).toRequestBody("application/json; charset=utf-8".toMediaType())
+            val request = Request.Builder()
+                .url("https://api.openai.com/v1/chat/completions")
+                .header("Authorization", "Bearer $apiKey")
+                .header("Content-Type", "application/json")
+                .post(reqBody)
+                .build()
 
-        http.newCall(request).execute().use { resp ->
-            val latency = (System.nanoTime() - started) / 1_000_000_000.0
-            if (!resp.isSuccessful) {
-                val err = resp.body?.string()
-                error("OpenAI error: HTTP ${resp.code} - $err")
+            http.newCall(request).execute().use { resp ->
+                val latency = (System.nanoTime() - started) / 1_000_000_000.0
+                if (!resp.isSuccessful) {
+                    val code = resp.code
+                    val err = runCatching { resp.body?.string() }.getOrNull()
+                    if (code == 429 || code >= 500) {
+                        throw RetryableException("OpenAI $code: $err")
+                    } else {
+                        throw NonRetryableException("OpenAI $code: $err")
+                    }
+                }
+                val body     = resp.body?.string() ?: throw RetryableException("LLM response body empty")
+                val root     = mapper.readTree(body)
+                val content  = root["choices"]?.get(0)?.get("message")?.get("content")
+                    ?: throw NonRetryableException("no content in response")
+                val json     = mapper.readTree(content.asText())
+                val html     = json["html"]?.asText()     ?: throw NonRetryableException("html missing")
+                val question = json["question"]?.asText() ?: throw NonRetryableException("question missing")
+                val result   = LLMJobResult(jobId, html, question, model, latency)
+
+                return result
             }
-            val body     = resp.body?.string() ?: error("LLM response body empty")
-            val root     = mapper.readTree(body)
-            val content  = root["choices"]?.get(0)?.get("message")?.get("content") ?: error("no content in response")
-            val json     = mapper.readTree(content.asText())
-            val html     = json["html"]?.asText() ?: error("html missing")
-            val question = json["question"]?.asText() ?: error("question missing")
-            val result   = LLMJobResult(jobId, html, question, model, latency)
-
-            return result
+        } catch (e: JsonProcessingException) {
+            throw NonRetryableException("JSON parse error", e)
+        } catch (e: IOException) {
+            throw RetryableException("I/O error", e)
         }
     }
 }

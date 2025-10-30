@@ -75,6 +75,8 @@ mq:
     exchange: llm.dlx.exchange
     routingKey: llm.dlx.routingKey
   dlq: llm.dlq.q
+  retry:
+    exchange: llm.retry.exchange
 
 mybatis:
   mapper-locations: classpath*:mybatis/**/*.xml

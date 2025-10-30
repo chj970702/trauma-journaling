@@ -5,13 +5,15 @@ import com.deeplink.trauma_journaling.biz.dao.rabbit.RabbitJobDAO
 import com.deeplink.trauma_journaling.biz.dao.thought.ThoughtDAO
 import com.deeplink.trauma_journaling.biz.domain.rabbit.BatchVO
 import com.deeplink.trauma_journaling.biz.domain.rabbit.RabbitJobVO
-import com.deeplink.trauma_journaling.biz.dto.rabbit.LLMJob
-import com.deeplink.trauma_journaling.common.logger
 import com.deeplink.trauma_journaling.biz.domain.rabbit.RabbitJobVO.Status.*
 import com.deeplink.trauma_journaling.biz.domain.thought.ThoughtVO
+import com.deeplink.trauma_journaling.biz.dto.rabbit.LLMJob
 import com.deeplink.trauma_journaling.biz.service.csv.CsvSVC
 import com.deeplink.trauma_journaling.biz.service.slack.SlackSVC
+import com.deeplink.trauma_journaling.common.logger
+import com.deeplink.trauma_journaling.exception.rabbit.RetryableException
 import com.rabbitmq.client.Channel
+import org.springframework.amqp.core.DirectExchange
 import org.springframework.amqp.core.Message
 import org.springframework.amqp.rabbit.annotation.RabbitListener
 import org.springframework.amqp.rabbit.core.RabbitTemplate
@@ -24,20 +26,21 @@ import org.springframework.transaction.annotation.Transactional
 
 @Component
 class LLMConsumer(
-        private val rabbitTemplate: RabbitTemplate,
-        private val llmClient     : LLMClient,
-        private val jobDAO        : RabbitJobDAO,
-        private val thoughtDAO    : ThoughtDAO,
-        private val batchDAO      : BatchDAO,
-        private val converter     : Jackson2JsonMessageConverter,
-        private val csvSVC        : CsvSVC,
-        private val slackSVC      : SlackSVC,
-        @Value("\${mq.exchange}")   private val exchange: String,
-        @Value("\${mq.routingKey}") private val routingKey: String,
+    private val rabbitTemplate: RabbitTemplate,
+    private val llmClient: LLMClient,
+    private val jobDAO: RabbitJobDAO,
+    private val thoughtDAO: ThoughtDAO,
+    private val batchDAO: BatchDAO,
+    private val converter: Jackson2JsonMessageConverter,
+    private val csvSVC: CsvSVC,
+    private val slackSVC: SlackSVC,
+    private val retryExchange: DirectExchange,
+    @Value("\${mq.exchange}") private val exchange: String,
+    @Value("\${mq.routingKey}") private val routingKey: String,
 ) {
     private val log = logger()
 
-    @Transactional
+    @Transactional(rollbackFor = [Exception::class])
     @RabbitListener(queues = ["\${mq.queue}"], containerFactory = "manualAckFactory")
     fun onMessage(message: Message,
                   channel: Channel,
@@ -59,7 +62,7 @@ class LLMConsumer(
             val result  = llmClient.infer(jobId, llmJob.prompt)
 
             jobDAO.update(RabbitJobVO(jobId, SUCCESS, attempt, maxAttempt)) // 성공 시 상태 변경
-            thoughtDAO.insert(ThoughtVO(                                    // 생각거리 저장
+            thoughtDAO.insert(ThoughtVO(                                            // 생각거리 저장
                     batchId,
                     jobId,
                     llmJob.userSeq,
@@ -73,18 +76,26 @@ class LLMConsumer(
             doWhenAllMsgConsumed(batchId, finished)
 
             channel.basicAck(tag, false)    // 현재 메시지 정상 소비 처리
-        } catch (e: RuntimeException) {     // LLM 서버 문제 or 네트워크 오류 or DB 작업 오류, DLX/DLQ 아님 (수동 재시도)
+        } catch (e: RetryableException) {     // LLM 호출 문제 or 네트워크 오류, DLQ 아닌 재시도
             if (attempt < maxAttempt) {
                 log.warn("Job {} runtime error: {} → retry {}/{}", jobId, e.message, attempt, maxAttempt)
                 jobDAO.update(RabbitJobVO(jobId, QUEUE, attempt+1, maxAttempt))
-                // backoff (전략 변경 필요)
-                Thread.sleep(1000L * attempt)   // 너무 빨리 같은 메시지를 재시도하면 의미 없으니 queue 전달을 늦추는 역할
                 message.messageProperties.headers["x-attempt"] = attempt + 1
+
+                // attempt 기반 backOff 설정
+                val nextRoutingKey = when (attempt) {
+                    1    -> "retry.10s"
+                    2    -> "retry.30s"
+                    else -> "retry.30s"
+                }
+
+                // 재시도 큐로 적재 (TTL 만료 후 원본 큐 귀환)
                 rabbitTemplate.send(
-                        message.messageProperties.receivedExchange ?: exchange,
-                        message.messageProperties.receivedRoutingKey ?: routingKey,
-                        message
+                    retryExchange.name,
+                    nextRoutingKey,
+                    message
                 )
+                log.warn("재시도 큐로 적재 완료");
                 channel.basicAck(tag, false)
             } else {    // DLX/DLQ
                 log.error("Job {} exceeded retries → DLQ", jobId)
@@ -92,9 +103,9 @@ class LLMConsumer(
                 val finished = batchDAO.incFailAndCheckComplete(batchId)
                 doWhenAllMsgConsumed(batchId, finished)
 
-                channel.basicReject(tag, false) // false는 메시지를 큐에 다시 넣지 않고 완전히 제거. DLX 설정있으면 DLX로 라우팅되서 DLQ로
+                channel.basicReject(tag, false) // false는 메시지를 원본 큐에 다시 넣지 않고 DLQ로
             }
-        } catch (e: Exception) {    // 나머지 예외 (LLM 에러 등등)
+        } catch (e: Exception) {    // 나머지 예외 DLQ
             log.error("Job {} non-retryable error → DLQ", jobId, e)
             jobDAO.update(RabbitJobVO(jobId, FAILED, attempt, maxAttempt, e.message))
             val finished = batchDAO.incFailAndCheckComplete(batchId)
