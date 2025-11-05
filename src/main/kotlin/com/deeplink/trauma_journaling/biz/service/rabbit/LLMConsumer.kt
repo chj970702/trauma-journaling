@@ -103,7 +103,7 @@ class LLMConsumer(
                 val finished = batchDAO.incFailAndCheckComplete(batchId)
                 doWhenAllMsgConsumed(batchId, finished)
 
-                channel.basicReject(tag, false) // false는 메시지를 원본 큐에 다시 넣지 않고 DLQ로
+                channel.basicNack(tag, false, false) // 단건 + 메시지를 원본 큐에 다시 넣지 않고 DLQ로
             }
         } catch (e: Exception) {    // 나머지 예외 DLQ
             log.error("Job {} non-retryable error → DLQ", jobId, e)
@@ -111,7 +111,7 @@ class LLMConsumer(
             val finished = batchDAO.incFailAndCheckComplete(batchId)
             doWhenAllMsgConsumed(batchId, finished)
 
-            channel.basicReject(tag, false)
+            channel.basicNack(tag, false, false)
         }
     }
 

@@ -30,6 +30,7 @@ class LLMClient(
             .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))  // 서버가 HTTP2 지원하면 연결, 지원안하면 HTTP1.1로
             .build()
     private val model: String = "gpt-4.1-mini"
+
     fun infer(jobId: String, prompt: String): LLMJobResult {
         val started  = System.nanoTime()
         try {
@@ -53,6 +54,8 @@ class LLMClient(
                 if (!resp.isSuccessful) {
                     val code = resp.code
                     val err = runCatching { resp.body?.string() }.getOrNull()
+                    // 429: 너무 많은 요청 짧은 시간안에 (rate limit 초과)
+                    // 500이상: LLM 서버 일시적 오류로 판단
                     if (code == 429 || code >= 500) {
                         throw RetryableException("OpenAI $code: $err")
                     } else {
