@@ -28,7 +28,7 @@ class GraphQLPayloadAspect {
         return try {
             pjp.proceed()
         } catch (e: AppException) {
-            toPayload(pjp, e.message ?: "처리 중 오류가 발생했습니다.")
+            // toPayload(pjp, e.message ?: "처리 중 오류가 발생했습니다.")
         } catch (e: ConstraintViolationException) {
             /**
              *  Request Validation
@@ -50,8 +50,9 @@ class GraphQLPayloadAspect {
         val args = mutableMapOf<KParameter, Any?>()
         ctor.parameters.forEach { p ->
             when (p.name) {
-                "success" -> args[p] = false
+                "result" -> args[p] = false
                 "message" -> args[p] = message
+                "data" -> args[p] = null
                 // 나머지는 기본값이 있으면 omit
                 else -> { /* omit */ }
             }

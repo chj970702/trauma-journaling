@@ -1,6 +1,9 @@
 package com.deeplink.trauma_journaling.biz.controller.main
 
+import com.deeplink.trauma_journaling.biz.domain.todaywriting.TodayWritingVO
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.main.MainResponse
+import com.deeplink.trauma_journaling.biz.dto.response.writing.MyProjectResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse
 import com.deeplink.trauma_journaling.biz.service.main.MainSVC
@@ -16,7 +19,7 @@ class MainCTR (
 ){
 
     @QueryMapping
-    fun hasWritingRecruiting(): BaseResponse {
+    fun hasWritingRecruiting(): BaseResponse<Unit> {
         val result = mainSVC.hasWritingRecruiting()
 
         return BaseResponse(result, null)
@@ -24,7 +27,7 @@ class MainCTR (
 
     @GraphQLPayload
     @QueryMapping
-    fun getWritingOverview(@ContextValue("userSeq", required = false) userSeq: Int?): OverviewResponse {
+    fun getWritingOverview(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<OverviewResponse> {
         val userSeq = requireLogin(userSeq)
 
         return mainSVC.getWritingOverview(userSeq)
@@ -34,4 +37,18 @@ class MainCTR (
     fun getMainProjectList(): List<WritingMainResponse> {
         return mainSVC.getMainProjectList()
     }
+
+    @QueryMapping
+    fun getTodayWriting(): TodayWritingVO {
+        return mainSVC.getTodayWriting()
+    }
+
+//    @GraphQLPayload
+//    @QueryMapping
+//    fun getMainAfterLogin(@ContextValue("userSeq", required = false) userSeq: Int?): MainResponse {
+//        val userSeq = requireLogin(userSeq)
+//
+//        mainSVC.getMainAfterLogin(userSeq)
+//    }
+
 }

@@ -88,8 +88,12 @@ mybatis:
 # 구글 시트 API
 google:
   sheets:
-    spreadsheet-id: "1cL91uzbQveWdsMYmTAqKfMi9q7391V1KgRIjaZiZSXk"
-    range: "시트1!A1:F1000"   # A1 ~ F1000 까지
+    writing-topic:
+      spreadsheet-id: "1cL91uzbQveWdsMYmTAqKfMi9q7391V1KgRIjaZiZSXk"
+      range: "시트1!A1:F1000"   # A1 ~ F1000 까지
+    today-writing:
+      spreadsheet-id: "1WasXNOj6UY1ZU5xHYLLgcAlK_rhNYRM4CNE0I4TS-bw"
+      range: "시트1!A1:F1000"   # A1 ~ F1000 까지
     service-account-json: "classpath:google/service-account.json"
 
 # GCP Pub/Sub

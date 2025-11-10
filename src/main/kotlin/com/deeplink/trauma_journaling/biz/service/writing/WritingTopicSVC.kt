@@ -19,10 +19,10 @@ class WritingTopicSVC(
                                     capacity=capacity, command = command)
         if (exist == null) {
             val result = writingTopicDAO.insert(wt)
-            log.info("Insert {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
+            log.info("Insert writing topic {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
         } else {
             val result = writingTopicDAO.update(wt)
-            log.info("Update {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
+            log.info("Update writing topic {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
         }
     }
 }

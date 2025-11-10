@@ -16,7 +16,7 @@
 
     <select id="countQuestion">
         SELECT  count(*)
-        FROM    join_question
+        FROM    feeling_question
     </select>
 
     <select id="findAll" resultMap="Question">

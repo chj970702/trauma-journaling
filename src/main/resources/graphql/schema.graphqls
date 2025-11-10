@@ -25,7 +25,11 @@ type Query {
     # 프로젝트 신청 갯수, 나의 글 갯수, 답글 갯수
     getWritingOverview: WritingOverviewResponse
     # 메인 페이지 프로젝트 리스트
-    getMainProjectList: WritingMainResponse
+    getMainProjectList: [WritingMainResponse]
+    # 오늘의 글
+    getTodayWriting: TodayWritingResponse
+    # 홈/로그인 후
+#    getMainAfterLogin
 }
 
 # Write
@@ -44,6 +48,14 @@ type Mutation {
     saveWriting(content: String!, topicSeq: Int!): BaseOutput
     # 마음기록 답변
     saveFeelingAnswer(req: [feelingAnswerRequest!]!): BaseOutput
+}
+
+# 오늘의 글
+type TodayWritingResponse {
+    title: String
+    subject: String
+    tag: String
+    content: String
 }
 
 # 프로젝트, 나의 글, 답글 갯수

@@ -25,7 +25,7 @@ class JoinQACTR(
     @GraphQLPayload
     @MutationMapping
     fun saveAnswer(@Argument req: List<AnswerRequest>,
-                   @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+                   @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val result  = joinQASVC.saveAnswer(userSeq, req)
 

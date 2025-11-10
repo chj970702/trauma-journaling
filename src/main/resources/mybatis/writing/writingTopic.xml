@@ -20,6 +20,50 @@
         WHERE   row_no = #{rowNo}
     </select>
 
+    <select id="hasWritingRecruiting">
+        select exists(
+            select  1
+            from    writing_topic
+            where   now() <![CDATA[<]]> start_date
+        )
+    </select>
+
+    <select id="getMainProjectList" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse">
+        select  t.topic,
+                case
+                    when now() between t.start_date and t.end_date then '진행중'
+                    when now() <![CDATA[<]]> t.start_date then '모집중'
+                    end as status,
+                case
+                    -- 진행중: 종료일 까지 남은일수
+                    WHEN NOW() BETWEEN t.start_date AND t.end_date THEN CONCAT((t.end_date::date - NOW()::date), '일 후 종료')
+                    -- 모집중: 같은 날이면 "18:00까지 n시간 전"
+                    WHEN NOW()::date = t.start_date::date
+                        AND NOW() <![CDATA[<]]> (date_trunc('day', t.start_date) + INTERVAL '18 hour') THEN
+                        CONCAT(
+                                FLOOR(
+                                        EXTRACT(EPOCH FROM ((date_trunc('day', t.start_date) + INTERVAL '18 hour') - NOW())) / 3600
+                                ),
+                                '시간 전'
+                        )
+                    -- 모집중: 다른 날이면 D-{n}
+                    WHEN NOW() <![CDATA[<]]> t.start_date THEN
+                        CONCAT('D-', (t.start_date::date - NOW()::date))
+                    end as dDay,
+                COALESCE(COUNT(h.seq), 0) AS participantCnt
+        from    writing_topic t
+                    left join writing_apply_history h on h.topic_seq = t.seq
+        where   now() <![CDATA[<]]> t.end_date
+        GROUP BY t.topic, t.start_date, t.end_date
+        order by
+            case
+                when now() <![CDATA[<]]> t.start_date then 1            -- 모집중 우선
+                when now() between t.start_date and t.end_date then 2   -- 그 다음 진행중
+                else 3
+                end,
+            t.start_date asc;
+    </select>
+
     <insert id="insert" parameterType="WritingTopicVO">
         INSERT INTO writing_topic
         (row_no,

@@ -23,7 +23,7 @@ class UserCTR(
     // 로그인 확인
     @GraphQLPayload
     @QueryMapping
-    fun isLogin(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+    fun isLogin(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         return if (userSeq != null)
             BaseResponse(true, "로그인 상태입니다.")
         else
@@ -61,7 +61,7 @@ class UserCTR(
     @GraphQLPayload
     @MutationMapping
     fun changeNotiEmail(@Argument req: ChangeNotiEmailRequest,
-                        @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+                        @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val count   = userSVC.changeNotiEmail(userSeq, req)
 

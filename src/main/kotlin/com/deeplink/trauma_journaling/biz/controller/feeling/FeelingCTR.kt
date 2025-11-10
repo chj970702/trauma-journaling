@@ -25,7 +25,7 @@ class FeelingCTR(
     @GraphQLPayload
     @MutationMapping
     fun saveFeelingAnswer(@Argument req: List<FeelingAnswerRequest>,
-                          @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+                          @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val result  = feelingSVC.saveFeelingAnswer(userSeq, req)
 
@@ -37,7 +37,7 @@ class FeelingCTR(
 
     @QueryMapping
     fun hasAnswerAllQuestion(@Argument topicSeq:Int,
-                             @ContextValue("userSeq", required = false) userSeq:Int?): BaseResponse {
+                             @ContextValue("userSeq", required = false) userSeq:Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val result  = feelingSVC.hasAnswerAllQuestion(userSeq, topicSeq)
 

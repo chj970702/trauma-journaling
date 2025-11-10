@@ -18,7 +18,7 @@ class WritingCTR(
     @GraphQLPayload
     @MutationMapping
     fun applyWriting(@Argument topicSeq: Int,
-                     @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+                     @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val result  = writingSVC.applyWriting(topicSeq, userSeq)
 
@@ -32,7 +32,7 @@ class WritingCTR(
     @MutationMapping
     fun saveWriting(@Argument content: String,
                     @Argument topicSeq: Int,
-                    @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse {
+                    @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
         val result  = writingSVC.insertWriting(content, userSeq, topicSeq)
 

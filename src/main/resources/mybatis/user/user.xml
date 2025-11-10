@@ -32,6 +32,29 @@
         FROM    users
         WHERE   email = #{email} AND provider = 'local'
     </select>
+    <select id="getWritingOverview" resultType="com.deeplink.trauma_journaling.biz.dto.response.BaseResponse">
+        SELECT
+            COALESCE(apply_history.apply_count, 0) projectCnt,
+            COALESCE(wr.writing_count, 0) writingCnt,
+            COALESCE(reply.reply_count, 0) replyCnt
+        FROM users u
+        LEFT JOIN (
+            SELECT  user_seq, count(*) writing_count
+            FROM    writing
+            GROUP BY user_seq
+        ) wr ON u.seq = wr.user_seq
+                 LEFT JOIN (
+            SELECT  user_seq, count(*) apply_count
+            FROM    writing_apply_history
+            GROUP BY user_seq
+        ) apply_history ON u.seq = apply_history.user_seq
+        LEFT JOIN (
+            SELECT  user_seq, count(*) reply_count
+            FROM    writing_reply
+            GROUP BY user_seq
+        ) reply ON u.seq = reply.user_seq
+        WHERE u.seq = #{userSeq}
+    </select>
     <insert id="insert"
             parameterType="UserVO"
             useGeneratedKeys="true"
