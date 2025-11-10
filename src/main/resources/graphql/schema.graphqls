@@ -20,6 +20,12 @@ type Query {
     getFeelingQuestion: [FeelingQuestionResponse]
     # 마음기록 답변 여부
     hasAnswerAllQuestion(topicSeq:Int!): BaseOutput
+    # 모집중인 프로젝트 존재 여부
+    hasWritingRecruiting: BaseOutput
+    # 프로젝트 신청 갯수, 나의 글 갯수, 답글 갯수
+    getWritingOverview: WritingOverviewResponse
+    # 메인 페이지 프로젝트 리스트
+    getMainProjectList: WritingMainResponse
 }
 
 # Write
@@ -40,14 +46,29 @@ type Mutation {
     saveFeelingAnswer(req: [feelingAnswerRequest!]!): BaseOutput
 }
 
+# 프로젝트, 나의 글, 답글 갯수
+type WritingOverviewResponse {
+    projectCnt: Int
+    writingCnt: Int
+    replyCnt: Int
+}
+
+# 메인 페이지 프로젝트 리스트
+type WritingMainResponse {
+    topic: String
+    status: String
+    dDay: String
+    participantCnt: Int
+}
+
 # Mutation 공통 응답
 type BaseOutput {
-    success: Boolean
+    result: Boolean
     message: String
 }
 # 로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)
 type LoginOutput {
-    success: Boolean
+    result: Boolean
     message: String
     goToJoinQA: Boolean
     goToAgreeTerm: Boolean
