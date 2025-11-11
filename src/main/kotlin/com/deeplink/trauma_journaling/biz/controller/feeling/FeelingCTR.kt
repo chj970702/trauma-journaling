@@ -24,15 +24,12 @@ class FeelingCTR(
 
     @GraphQLPayload
     @MutationMapping
-    fun saveFeelingAnswer(@Argument req: List<FeelingAnswerRequest>,
+    fun saveFeelingAnswer(@Argument req: FeelingAnswerRequest,
                           @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val result  = feelingSVC.saveFeelingAnswer(userSeq, req)
+        feelingSVC.saveFeelingAnswer(userSeq, req)
 
-        return if (result > 0)
-            BaseResponse(true, "마음기록 저장이 완료되었습니다.")
-        else
-            BaseResponse(false, "마음기록 저장에 실패했습니다.")
+        return BaseResponse(true, "마음기록 저장이 완료되었습니다.")
     }
 
     @QueryMapping

@@ -28,17 +28,56 @@
                  JOIN feeling_question_option o ON o.question_seq = q.seq
         ORDER BY q.seq, o.seq
     </select>
+    
+    <select id="getFeelingResult" resultType="com.deeplink.trauma_journaling.biz.dto.response.feeling.FeelingResultResponse">
+        select  score,
+                weather,
+                feedback
+        from    feeling_question_result
+        where   user_seq = #{userSeq}
+        order by create_date desc
+        limit 1
+    </select>
 
-    <insert id="insert">
+    <select id="getScoreList" resultType="double">
+        select  score
+        from    feeling_question_option
+        where
+        <foreach collection="list" item="i" separator=" OR ">
+            (question_seq = #{i.questionSeq} AND seq = #{i.optionSeq})
+        </foreach>
+    </select>
+
+    <insert id="insertAnswer">
         INSERT INTO feeling_question_answer
         (user_seq,
-        question_seq,
-        option_seq
+         topic_seq,
+         question_seq,
+         option_seq
         )
         VALUES
-        <foreach collection="req" item="i" separator=",">
-            (#{userSeq}, #{i.questionSeq}, #{i.optionSeq})
+        <foreach collection="req.questionOptionList" item="i" separator=",">
+            (#{userSeq}, #{req.topicSeq}, #{i.questionSeq}, #{i.optionSeq})
         </foreach>
+    </insert>
+
+    <insert id="insertResult">
+        INSERT INTO feeling_question_result
+        (
+         user_seq,
+         topic_seq,
+         score,
+         weather,
+         feedback
+        )
+        VALUES
+        (
+         #{userSeq},
+         #{topicSeq},
+         #{score},
+         #{moodWeather.weather},
+         #{moodWeather.feedback}
+        )
     </insert>
 
     <select id="hasAnswerAllQuestion">

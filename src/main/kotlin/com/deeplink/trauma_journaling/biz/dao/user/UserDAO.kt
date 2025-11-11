@@ -13,5 +13,5 @@ interface UserDAO : DefaultDAO<UserVO> {
     fun updateLastLogin(user: UserVO): Int
     fun updateNotiEmail(userSeq: Int, email: String?): Int
     fun findBySocialInfo(provider:String, providerId:String?): UserVO
-    fun getWritingOverview(userSeq: Int): BaseResponse<OverviewResponse>
+    fun getWritingOverview(userSeq: Int): OverviewResponse
 }

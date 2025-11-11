@@ -28,7 +28,7 @@ class GraphQLPayloadAspect {
         return try {
             pjp.proceed()
         } catch (e: AppException) {
-            // toPayload(pjp, e.message ?: "처리 중 오류가 발생했습니다.")
+            toPayload(pjp, e.message)
         } catch (e: ConstraintViolationException) {
             /**
              *  Request Validation

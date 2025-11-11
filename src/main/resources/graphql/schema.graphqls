@@ -35,19 +35,19 @@ type Query {
 # Write
 type Mutation {
     # 로컬 회원가입
-    signUpByLocal(req: localSignUpRequest!): LoginOutput
+    signUpByLocal(req: LocalSignUpRequest!): LoginOutput
     # 로컬 로그인
     loginByLocal(email: String!, password: String!): LoginOutput
     # 알림 이메일 변경
-    changeNotiEmail(req: changeNotiEmailRequest!): BaseOutput
+    changeNotiEmail(req: ChangeNotiEmailRequest!): BaseOutput
     # 정보입력 답변
-    saveAnswer(req: [answerRequest!]!): BaseOutput
+    saveAnswer(req: [AnswerRequest!]!): BaseOutput
     # 글쓰기 신청
     applyWriting(topicSeq: Int!): BaseOutput
     # 글쓰기
     saveWriting(content: String!, topicSeq: Int!): BaseOutput
     # 마음기록 답변
-    saveFeelingAnswer(req: [feelingAnswerRequest!]!): BaseOutput
+    saveFeelingAnswer(req: FeelingAnswerRequest!): BaseOutput
 }
 
 # 오늘의 글
@@ -60,6 +60,12 @@ type TodayWritingResponse {
 
 # 프로젝트, 나의 글, 답글 갯수
 type WritingOverviewResponse {
+    result: Boolean
+    message: String
+    data: WritingOverview
+}
+
+type WritingOverview {
     projectCnt: Int
     writingCnt: Int
     replyCnt: Int
@@ -117,23 +123,27 @@ type WritingResponse {
     status: String
 }
 # 로컬 회원가입 요청
-input localSignUpRequest {
+input LocalSignUpRequest {
     email: String!
     password: String!
     passwordConfirm: String!
 }
 # 알림 이메일 변경 요청
-input changeNotiEmailRequest {
+input ChangeNotiEmailRequest {
     email: String!
 }
 # 정보입력 답변
-input answerRequest {
+input AnswerRequest {
     questionSeq: Int!
     optionSeq: Int!
     etcAnswer: String
 }
 # 마음기록 답변
-input feelingAnswerRequest {
+input FeelingAnswerRequest {
+    topicSeq: Int!
+    questionOptionList: [FeelingQuestionOption!]!
+}
+input FeelingQuestionOption {
     questionSeq: Int!
     optionSeq: Int!
 }

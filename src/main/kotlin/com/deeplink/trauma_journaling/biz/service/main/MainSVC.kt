@@ -1,5 +1,6 @@
 package com.deeplink.trauma_journaling.biz.service.main
 
+import com.deeplink.trauma_journaling.biz.dao.feeling.FeelingDAO
 import com.deeplink.trauma_journaling.biz.dao.todaywriting.TodayWritingDAO
 import com.deeplink.trauma_journaling.biz.dao.user.UserDAO
 import com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO
@@ -15,7 +16,7 @@ class MainSVC(
         private val writingTopicDAO: WritingTopicDAO,
         private val todayWritingDAO: TodayWritingDAO,
         private val userDAO: UserDAO,
-
+        private val feelingDAO: FeelingDAO
 ) {
 
     @Transactional(readOnly = true)
@@ -25,7 +26,9 @@ class MainSVC(
 
     @Transactional(readOnly = true)
     fun getWritingOverview(userSeq: Int): BaseResponse<OverviewResponse> {
-        return userDAO.getWritingOverview(userSeq)
+        val dto = userDAO.getWritingOverview(userSeq)
+
+        return BaseResponse(true, null, dto)
     }
 
     @Transactional(readOnly = true)
@@ -40,6 +43,10 @@ class MainSVC(
 
     @Transactional(readOnly = true)
     fun getMainAfterLogin(userSeq: Int) {
+        val user = userDAO.findOneBySeq(userSeq)
+        val id   = user.email?.substringBefore("@")
+        val feeling  = feelingDAO.getFeelingResult(userSeq)
+        val overview = userDAO.getWritingOverview(userSeq)
 
     }
 }

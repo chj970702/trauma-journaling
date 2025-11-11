@@ -22,6 +22,11 @@
         FROM    users
         WHERE   email = #{email}
     </select>
+    <select id="findOneBySeq" resultMap="User">
+        SELECT  *
+        FROM    users
+        WHERE   seq = #{seq}
+    </select>
     <select id="findBySocialInfo" resultMap="User">
         SELECT  *
         FROM    users
@@ -32,7 +37,7 @@
         FROM    users
         WHERE   email = #{email} AND provider = 'local'
     </select>
-    <select id="getWritingOverview" resultType="com.deeplink.trauma_journaling.biz.dto.response.BaseResponse">
+    <select id="getWritingOverview" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse">
         SELECT
             COALESCE(apply_history.apply_count, 0) projectCnt,
             COALESCE(wr.writing_count, 0) writingCnt,
