@@ -1,8 +1,9 @@
 package com.deeplink.trauma_journaling.biz.dto.response.writing
 
 data class WritingMainResponse(
-    val topic: String,
-    val status: String,
-    val dDay: String,
-    val participantCnt: Int
+        val seq: Int,
+        val topic: String,
+        val status: String,
+        val dDay: String?,
+        val participantCnt: Int
 )

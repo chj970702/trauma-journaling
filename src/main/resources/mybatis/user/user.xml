@@ -17,26 +17,31 @@
         SELECT  count(*)
         FROM    users
     </select>
+
     <select id="findByEmail" resultMap="User">
         SELECT  *
         FROM    users
         WHERE   email = #{email}
     </select>
+
     <select id="findOneBySeq" resultMap="User">
         SELECT  *
         FROM    users
         WHERE   seq = #{seq}
     </select>
+
     <select id="findBySocialInfo" resultMap="User">
         SELECT  *
         FROM    users
         WHERE   provider = #{provider} AND provider_id = #{providerId}
     </select>
+
     <select id="findLocalByEmail" resultMap="User">
         SELECT  *
         FROM    users
         WHERE   email = #{email} AND provider = 'local'
     </select>
+
     <select id="getWritingOverview" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse">
         SELECT
             COALESCE(apply_history.apply_count, 0) projectCnt,
@@ -60,6 +65,15 @@
         ) reply ON u.seq = reply.user_seq
         WHERE u.seq = #{userSeq}
     </select>
+
+    <select id="getIsFirstAccess" resultType="boolean">
+        SELECT NOT EXISTS(
+            SELECT  1
+            FROM    project_page_access_log
+            WHERE   user_seq = #{userSeq}
+        )
+    </select>
+
     <insert id="insert"
             parameterType="UserVO"
             useGeneratedKeys="true"
@@ -80,11 +94,21 @@
              NOW()
             )
     </insert>
+
+    <insert id="insertProjectPageAccess">
+        INSERT INTO project_page_access_log
+            (user_seq)
+        VALUES
+            (#{userSeq})
+        ON CONFLICT (user_seq) DO NOTHING
+    </insert>
+
     <update id="updateLastLogin" parameterType="UserVO">
         UPDATE  users
         SET     last_login_date = NOW()
         WHERE   seq = #{seq}
     </update>
+
     <update id="updateNotiEmail">
         UPDATE  users
         SET     notification_email = #{email}

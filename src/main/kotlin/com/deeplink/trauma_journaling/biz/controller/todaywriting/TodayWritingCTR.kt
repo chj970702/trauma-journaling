@@ -13,6 +13,9 @@ import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.graphql.data.method.annotation.QueryMapping
 import org.springframework.stereotype.Controller
 
+/**
+ *  오늘의 글 페이지 API
+ */
 @Controller
 class TodayWritingCTR(
     private val todayWritingSVC: TodayWritingSVC

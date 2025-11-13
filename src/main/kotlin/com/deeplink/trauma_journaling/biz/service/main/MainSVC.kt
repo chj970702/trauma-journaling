@@ -36,8 +36,10 @@ class MainSVC(
     }
 
     @Transactional(readOnly = true)
-    fun getMainProjectList(): List<WritingMainResponse> {
-        return writingTopicDAO.getMainProjectList()
+    fun getMainProjectList(): BaseResponse<List<WritingMainResponse>> {
+        val result = writingTopicDAO.getMainProjectList()
+
+        return BaseResponse(true, null, result)
     }
 
     @Transactional(readOnly = true)

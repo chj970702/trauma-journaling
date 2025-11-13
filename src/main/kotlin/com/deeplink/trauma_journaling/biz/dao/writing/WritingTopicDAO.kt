@@ -10,4 +10,5 @@ interface WritingTopicDAO : DefaultDAO<WritingTopicVO> {
     fun findOneByRowNo(rowNo: Int): WritingTopicVO?
     fun hasWritingRecruiting(): Boolean
     fun getMainProjectList(): List<WritingMainResponse>
+    fun getProjectList(userSeq: Int?): List<WritingMainResponse>
 }

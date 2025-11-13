@@ -33,7 +33,7 @@ class MainCTR (
     }
 
     @QueryMapping
-    fun getMainProjectList(): List<WritingMainResponse> {
+    fun getMainProjectList(): BaseResponse<List<WritingMainResponse>> {
         return mainSVC.getMainProjectList()
     }
 

@@ -28,8 +28,84 @@
         )
     </select>
 
+    <select id="getProjectList" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse">
+        select  t.seq,
+                t.topic,
+                case
+                    -- 로그인 x:
+                    when #{userSeq, jdbcType=INTEGER} is null then
+                        case
+                            when now() between t.start_date and t.end_date then '진행중'
+                            when now() <![CDATA[<]]> t.start_date then '모집중'
+                            else '종료'
+                        end
+                    -- 로그인 o
+                    else
+                        case
+                            -- 신청 완료 여부 체크
+                            when exists (
+                                select 1
+                                from writing_apply_history h2
+                                where h2.topic_seq = t.seq
+                                  and h2.user_seq = #{userSeq, jdbcType=INTEGER}
+                            ) then  -- 신청 o
+                                case
+                                    when now() <![CDATA[<]]> t.start_date then '신청 완료'
+                                    when now() between t.start_date and t.end_date then '참여중'
+                                    else '종료'
+                                end
+                            else    -- 신청 x
+                                case
+                                    when now() <![CDATA[<]]> t.start_date then '모집중'
+                                    when now() between t.start_date and t.end_date then '진행중'
+                                    else '종료'
+                                end
+                        end
+                end as status,
+                case
+                    -- 진행중: 종료일 까지 남은일수
+                    WHEN NOW() BETWEEN t.start_date AND t.end_date THEN CONCAT((t.end_date::date - NOW()::date), '일 후 종료')
+                    -- 모집중: 같은 날이면 "18:00까지 n시간 전"
+                    WHEN NOW()::date = t.start_date::date
+                        AND NOW() <![CDATA[<]]> (date_trunc('day', t.start_date) + INTERVAL '18 hour') THEN
+                        CONCAT(
+                                FLOOR(
+                                        EXTRACT(EPOCH FROM ((date_trunc('day', t.start_date) + INTERVAL '18 hour') - NOW())) / 3600
+                                ),
+                                '시간 전'
+                        )
+                    -- 모집중: 다른 날이면 D-{n}
+                    WHEN NOW() <![CDATA[<]]> t.start_date THEN
+                        CONCAT('D-', (t.start_date::date - NOW()::date))
+                end as dDay,
+                COALESCE(COUNT(h.seq), 0) AS participantCnt
+        from    writing_topic t
+                left join writing_apply_history h on h.topic_seq = t.seq
+        where    -- 로그인 한 경우는 종료 된 프로젝트도 신청하면, 로그인 안한 경우 종료 전 프로젝트만
+            now() <![CDATA[<]]> t.end_date
+            or (
+                #{userSeq, jdbcType=INTEGER} is not null
+                and now() >= t.end_date
+                and exists (
+                    select 1
+                    from writing_apply_history ah
+                    where ah.topic_seq = t.seq
+                    and ah.user_seq = #{userSeq, jdbcType=INTEGER}
+                )
+            )
+        GROUP BY t.seq, t.topic, t.start_date, t.end_date
+        order by
+            case
+                when now() <![CDATA[<]]> t.start_date then 1            -- 모집중 우선
+                when now() between t.start_date and t.end_date then 2   -- 그 다음 진행중
+                else 3
+                end,
+            t.start_date asc;
+    </select>
+
     <select id="getMainProjectList" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse">
-        select  t.topic,
+        select  t.seq,
+                t.topic,
                 case
                     when now() between t.start_date and t.end_date then '진행중'
                     when now() <![CDATA[<]]> t.start_date then '모집중'
@@ -54,7 +130,7 @@
         from    writing_topic t
                     left join writing_apply_history h on h.topic_seq = t.seq
         where   now() <![CDATA[<]]> t.end_date
-        GROUP BY t.topic, t.start_date, t.end_date
+        GROUP BY t.seq, t.topic, t.start_date, t.end_date
         order by
             case
                 when now() <![CDATA[<]]> t.start_date then 1            -- 모집중 우선
