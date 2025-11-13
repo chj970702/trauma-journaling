@@ -3,7 +3,6 @@ package com.deeplink.trauma_journaling.biz.controller.main
 import com.deeplink.trauma_journaling.biz.domain.todaywriting.TodayWritingVO
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.main.MainResponse
-import com.deeplink.trauma_journaling.biz.dto.response.writing.MyProjectResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse
 import com.deeplink.trauma_journaling.biz.service.main.MainSVC
@@ -43,12 +42,12 @@ class MainCTR (
         return mainSVC.getTodayWriting()
     }
 
-//    @GraphQLPayload
-//    @QueryMapping
-//    fun getMainAfterLogin(@ContextValue("userSeq", required = false) userSeq: Int?): MainResponse {
-//        val userSeq = requireLogin(userSeq)
-//
-//        mainSVC.getMainAfterLogin(userSeq)
-//    }
+    @GraphQLPayload
+    @QueryMapping
+    fun getMainAfterLogin(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<MainResponse> {
+        val userSeq = requireLogin(userSeq)
+
+        return mainSVC.getMainAfterLogin(userSeq)
+    }
 
 }

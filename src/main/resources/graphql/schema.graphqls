@@ -29,7 +29,7 @@ type Query {
     # 오늘의 글
     getTodayWriting: TodayWritingResponse
     # 홈/로그인 후
-#    getMainAfterLogin
+    getMainAfterLogin: MainAfterLoginResponse
 }
 
 # Write
@@ -48,6 +48,34 @@ type Mutation {
     saveWriting(content: String!, topicSeq: Int!): BaseOutput
     # 마음기록 답변
     saveFeelingAnswer(req: FeelingAnswerRequest!): BaseOutput
+}
+
+# 홈화면 로그인 후 응답
+type MainAfterLoginResponse {
+    result: Boolean
+    message: String
+    data: MainAfterLogin
+}
+
+type MainAfterLogin {
+    userId: String
+    score: Int
+    weather: String
+    feedBack: String
+    projectCnt: Int
+    writingCnt: Int
+    replyCnt: Int
+    projectList: [MyProjectResponse]
+}
+
+type MyProjectResponse {
+    topicSeq: Int
+    topic: String
+    writingResponseList: [MyWritingResponse]
+}
+
+type MyWritingResponse {
+    writingSeq: Int
 }
 
 # 오늘의 글

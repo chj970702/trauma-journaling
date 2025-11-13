@@ -23,4 +23,9 @@ class TodayWritingSVC(
             log.info("Update today writing {} rowNo={}", if (result > 0) "success" else "fail", rowNo)
         }
     }
+
+    @Transactional(readOnly = true)
+    fun getTodayWritingList() {
+        todayWritingDAO.getTodayWritingList()
+    }
 }

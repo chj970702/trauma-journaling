@@ -8,4 +8,5 @@ import org.apache.ibatis.annotations.Mapper
 interface TodayWritingDAO : DefaultDAO<TodayWritingVO> {
     fun findOneByRowNo(rowNo: Int): TodayWritingVO?
     fun getTodayWriting(): TodayWritingVO
+    fun getTodayWritingList():
 }

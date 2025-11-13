@@ -8,6 +8,15 @@
         <result column="user_seq"           property="userSeq"              javaType="int"/>
         <result column="content"            property="content"              javaType="string"/>
     </resultMap>
+    <resultMap id="MyProjectResponse" type="com.deeplink.trauma_journaling.biz.dto.response.writing.MyProjectResponse">
+        <result property="topicSeq" column="topicSeq"   javaType="int"/>
+        <result property="topic"    column="topic"      javaType="string"/>
+        <collection property="writingResponseList" ofType="com.deeplink.trauma_journaling.biz.dto.response.writing.MyWritingResponse">
+            <result property="writingSeq" column="writingSeq" javaType="int"/>
+        </collection>
+    </resultMap>
+
+
     <select id="existByUserAndTopic">
         select  exists(
             select  1
@@ -54,6 +63,16 @@
                 ) t
         WHERE   t.rn <![CDATA[<=]]> 4
         ORDER BY t.topic_seq, t.user_seq, t.create_date
+    </select>
+
+    <select id="getMyProjectAndWritingList" resultMap="MyProjectResponse">
+        select  wt.seq      topicSeq,
+                wt.topic,
+                wr.seq      writingSeq
+        from    writing wr
+        left join writing_topic wt on wr.topic_seq = wt.seq
+        where wr.user_seq = #{userSeq} and now() between wt.start_date and wt.end_date
+        order by wt.seq desc
     </select>
 
     <insert id="insertApply">
