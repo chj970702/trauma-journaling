@@ -8,6 +8,7 @@ import com.deeplink.trauma_journaling.biz.dao.writing.WritingTopicDAO
 import com.deeplink.trauma_journaling.biz.domain.todaywriting.TodayWritingVO
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.main.MainResponse
+import com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingDTO
 import com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse
 import org.springframework.stereotype.Service
@@ -40,8 +41,11 @@ class MainSVC(
     }
 
     @Transactional(readOnly = true)
-    fun getTodayWriting(): TodayWritingVO {
-        return todayWritingDAO.getTodayWriting()
+    fun getTodayWriting(): BaseResponse<TodayWritingDTO> {
+        val result = todayWritingDAO.getTodayWriting()
+        result.formatDate()
+
+        return BaseResponse(true, null, result)
     }
 
     @Transactional(readOnly = true)

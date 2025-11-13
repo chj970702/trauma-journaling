@@ -12,11 +12,67 @@
         <result column="CREATE_DATE"    property="createDate"   javaType="date"/>
         <result column="UPDATE_DATE"    property="updateDate"   javaType="date"/>
     </resultMap>
+    <resultMap id="TodayWritingResponse" type="com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingResponse">
+        <result column="totalCnt"   property="totalCnt" javaType="int"/>
+        <collection property="todayWritingList" ofType="com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingDTO">
+            <id     column="seq"        property="seq"      javaType="int"/>
+            <result column="subject"    property="subject"  javaType="string"/>
+            <result column="content"    property="content"  javaType="string"/>
+            <result column="date"       property="date"     javaType="string"/>
+            <result column="likeCnt"    property="likeCnt"  javaType="int"/>
+        </collection>
+    </resultMap>
 
     <select id="findOneByRowNo" resultMap="TodayWriting">
         SELECT  *
         FROM    today_writing
         WHERE   row_no = #{rowNo}
+    </select>
+
+    <select id="getTodayWritingList" resultMap="TodayWritingResponse">
+        SELECT  count(*) OVER() totalCnt,
+                seq,
+                subject,
+                content,
+                create_date date,
+                like_cnt    likeCnt
+        FROM    today_writing
+        order by create_date desc
+    </select>
+
+    <select id="getTodayWritingView" resultType="com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingDTO">
+        SELECT  subject,
+                content,
+                create_date date,
+                like_cnt    likeCnt
+        FROM    today_writing
+        WHERE   seq = #{seq}
+    </select>
+
+    <insert id="insertLike">
+        INSERT INTO today_writing_like
+            (writing_seq, user_seq)
+        VALUES
+            (#{writingSeq}, #{userSeq})
+        ON CONFLICT (writing_seq, user_seq) DO NOTHING
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE
+        FROM    today_writing_like
+        WHERE   writing_seq = #{writingSeq} AND user_seq = #{userSeq}
+    </delete>
+
+    <update id="updateLikeCnt">
+        UPDATE  today_writing
+        SET     like_cnt = like_cnt + #{delta}
+        WHERE   seq = #{writingSeq}
+    </update>
+
+    <select id="getLikeCnt">
+        SELECT  like_cnt
+        FROM    today_writing
+        WHERE   seq = #{writingSeq}
     </select>
 
     <insert id="insert" parameterType="TodayWritingVO">
@@ -45,8 +101,12 @@
         WHERE   row_no = #{rowNo}
     </update>
 
-    <select id="getTodayWriting" resultMap="TodayWriting">
-        select  *
+    <select id="getTodayWriting" resultType="com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingDTO">
+        select  seq,
+                subject,
+                content,
+                create_date date,
+                like_cnt likeCnt
         from    today_writing
         order by row_no desc
         limit 1

@@ -1,8 +1,8 @@
 package com.deeplink.trauma_journaling.biz.controller.main
 
-import com.deeplink.trauma_journaling.biz.domain.todaywriting.TodayWritingVO
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
 import com.deeplink.trauma_journaling.biz.dto.response.main.MainResponse
+import com.deeplink.trauma_journaling.biz.dto.response.todaywriting.TodayWritingDTO
 import com.deeplink.trauma_journaling.biz.dto.response.writing.OverviewResponse
 import com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse
 import com.deeplink.trauma_journaling.biz.service.main.MainSVC
@@ -38,8 +38,10 @@ class MainCTR (
     }
 
     @QueryMapping
-    fun getTodayWriting(): TodayWritingVO {
-        return mainSVC.getTodayWriting()
+    fun getTodayWriting(): BaseResponse<TodayWritingDTO> {
+        val dto = mainSVC.getTodayWriting()
+
+        return dto
     }
 
     @GraphQLPayload
