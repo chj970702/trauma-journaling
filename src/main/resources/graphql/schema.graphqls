@@ -19,7 +19,7 @@ type Query {
     # 마음기록 질문/옵션
     getFeelingQuestion: [FeelingQuestionResponse]
     # 마음기록 답변 여부
-    hasAnswerAllQuestion(topicSeq:Int!): BaseOutput
+    hasAnswerAllQuestion(projectSeq:Int!): BaseOutput
     # 모집중인 프로젝트 존재 여부
     hasWritingRecruiting: BaseOutput
     # 프로젝트 신청 갯수, 나의 글 갯수, 답글 갯수

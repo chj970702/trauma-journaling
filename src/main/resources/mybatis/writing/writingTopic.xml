@@ -95,12 +95,46 @@
             )
         GROUP BY t.seq, t.topic, t.start_date, t.end_date
         order by
-            case
-                when now() <![CDATA[<]]> t.start_date then 1            -- 모집중 우선
-                when now() between t.start_date and t.end_date then 2   -- 그 다음 진행중
-                else 3
-                end,
-            t.start_date asc;
+            -- 로그인 여부에 따라 정렬 우선순위 분기
+            CASE
+                WHEN #{userSeq, jdbcType=INTEGER} IS NULL THEN
+                    -- 로그인 안한 상태: 모집중 → 진행중
+                    CASE
+                        WHEN now() <![CDATA[<]]> t.start_date THEN 1            -- 모집중
+                        WHEN now() BETWEEN t.start_date AND t.end_date THEN 2   -- 진행중
+                        ELSE 99                                                 -- 종료는 조회 안되지만 안전용
+                    END
+                ELSE
+                    -- 로그인 상태: 모집중 → 신청 완료 → 참여중 → 종료
+                    CASE
+                        WHEN now() <![CDATA[<]]> t.start_date
+                             AND NOT EXISTS (
+                                 SELECT 1
+                                 FROM   writing_apply_history h2
+                                 WHERE  h2.topic_seq = t.seq AND h2.user_seq = #{userSeq, jdbcType=INTEGER}
+                             ) THEN 1                                   -- 모집중
+
+                        WHEN EXISTS (
+                             SELECT 1
+                             FROM writing_apply_history h2
+                             WHERE h2.topic_seq = t.seq
+                               AND h2.user_seq = #{userSeq, jdbcType=INTEGER}
+                           )
+                           AND now() <![CDATA[<]]> t.start_date THEN 2   -- 신청 완료
+
+                        WHEN EXISTS (
+                             SELECT 1
+                             FROM   writing_apply_history h2
+                             WHERE  h2.topic_seq = t.seq AND h2.user_seq = #{userSeq, jdbcType=INTEGER}
+                           )
+                           AND now() BETWEEN t.start_date AND t.end_date THEN 3  -- 참여중
+                        ELSE 4                                                   -- 종료
+                    END
+            END,
+            -- 동일 status 내에서 start_date DESC
+            t.start_date DESC,
+            -- 동일한 start_date 내에서 topic 가나다순
+            t.topic
     </select>
 
     <select id="getMainProjectList" resultType="com.deeplink.trauma_journaling.biz.dto.response.writing.WritingMainResponse">

@@ -33,10 +33,10 @@ class FeelingCTR(
     }
 
     @QueryMapping
-    fun hasAnswerAllQuestion(@Argument topicSeq:Int,
+    fun hasAnswerAllQuestion(@Argument projectSeq:Int,
                              @ContextValue("userSeq", required = false) userSeq:Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val result  = feelingSVC.hasAnswerAllQuestion(userSeq, topicSeq)
+        val result  = feelingSVC.hasAnswerAllQuestion(userSeq, projectSeq)
 
         return BaseResponse(result, null)
     }
