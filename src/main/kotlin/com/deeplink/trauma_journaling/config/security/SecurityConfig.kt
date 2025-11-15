@@ -43,14 +43,13 @@ class SecurityConfig(
                     val user  = auth.principal as OAuth2User
                     val regId = token.authorizedClientRegistrationId;
 
-                    val userSeq = userSVC.signUpBySocial(regId, user);
+                    val result = userSVC.signUpBySocial(regId, user)
+                    val userSeq     = result["userSeq"] as Int
+                    val redirectUrl = result["redirectUrl"] as String
+                    val session     = req.session
 
-                    if (userSeq > 0) {
-                        val session = req.session
-                        session.setAttribute("USER_SEQ", userSeq)
-                        res.sendRedirect(successRedirectUrl)
-                    }
-                    else res.sendRedirect(failRedirectUrl)
+                    session.setAttribute("USER_SEQ", userSeq)
+                    res.sendRedirect(redirectUrl)
                 }
                 oauth.failureHandler {req, res, ex ->
                     res.status = 401

@@ -3,14 +3,17 @@ package com.deeplink.trauma_journaling.biz.service.user
 import com.deeplink.trauma_journaling.biz.dao.user.UserDAO
 import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
+import com.deeplink.trauma_journaling.biz.dto.request.terms.TermsRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.terms.TermsResponse
 import com.deeplink.trauma_journaling.biz.dto.response.user.LoginResponse
 import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.exception.AppException
 import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.stereotype.Service
@@ -22,7 +25,11 @@ import org.springframework.validation.annotation.Validated
 class UserSVC(
         private val userDAO: UserDAO,
         private val passwordEncoder: PasswordEncoder,
-        private val joinQASVC: JoinQASVC
+        private val joinQASVC: JoinQASVC,
+        @Value("\${front.url.success}") private val successRedirectUrl: String,
+        @Value("\${front.url.fail}") private val failRedirectUrl: String,
+        @Value("\${front.url.terms}") private val termsRedirectUrl: String,
+        @Value("\${front.url.join}") private val joinRedirectUrl: String,
 ) {
     @Transactional(readOnly = true)
     fun isDuplicateEmail(email:String?): Boolean {
@@ -50,18 +57,31 @@ class UserSVC(
         val user = userDAO.findLocalByEmail(email) ?:          throw AppException("등록되지 않은 이메일입니다.")
         if (!passwordEncoder.matches(password, user.password)) throw AppException("비밀번호를 확인해주세요.")
 
-        val hasAnswerAllJoinQuestion = joinQASVC.hasAnswerAllJoinQuestion(user.seq)
+        val hasAnswerAllJoinQuestion = joinQASVC.hasAnswerAllJoinQuestion(user.seq) // 정보입력 작성여부
+        val hasAnswerAllTerms        = userDAO.hasAnswerAllTerms(user.seq)          // 약관동의 작성여부
+        updateLastLogin(user);                      // 최근 로그인 날짜 저장
+        session.setAttribute("USER_SEQ", user.seq)  // 세션에 사용자 정보 저장
 
-        updateLastLogin(user);
-        session.setAttribute("USER_SEQ", user.seq)
+        val result = LoginResponse(!hasAnswerAllJoinQuestion, !hasAnswerAllTerms)
+        return BaseResponse(true, null, result)
+    }
 
-        // TODO 약관동의
-        val result = LoginResponse(!hasAnswerAllJoinQuestion, true)
+    @Transactional
+    fun saveTerms(req: List<TermsRequest>, userSeq: Int): BaseResponse<Unit> {
+        userDAO.saveTerms(req, userSeq)
+
+        return BaseResponse(true)
+    }
+
+    @Transactional(readOnly = true)
+    fun getTerms(): BaseResponse<List<TermsResponse>> {
+        val result = userDAO.getTerms()
+
         return BaseResponse(true, null, result)
     }
 
     @Transactional(rollbackFor = [Exception::class])
-    fun signUpBySocial(regId: String, user: OAuth2User): Int {
+    fun signUpBySocial(regId: String, user: OAuth2User): Map<String, Any> {
         val email = when (regId) {
             "google" -> user.getAttribute<String>("email")
             "naver"  -> user.getAttribute<Map<String, Any>>("response")?.get("email") as? String
@@ -78,13 +98,21 @@ class UserSVC(
         val user = userDAO.findBySocialInfo(regId, providerId)
         if (user != null) {
             updateLastLogin(user)
-            return user.seq
+            val hasAnswerAllTerms        = userDAO.hasAnswerAllTerms(user.seq)
+            val hasAnswerAllJoinQuestion = joinQASVC.hasAnswerAllJoinQuestion(user.seq)
+            val redirectUrl = when {
+                !hasAnswerAllTerms -> termsRedirectUrl          // 약관 미동의 있으면 무조건 약관으로
+                !hasAnswerAllJoinQuestion -> joinRedirectUrl    // 약관은 다 했고, 정보입력 안한 경우
+                else -> successRedirectUrl                      // 둘 다 완료
+            }
+            return mapOf("userSeq" to user.seq, "redirectUrl" to redirectUrl)
         } else {
-            if (isDuplicateEmail(email)) return 0;  // 같은 이메일로 다른 소셜 또는 로컬로 가입한 경우
+            // 같은 이메일로 다른 소셜 또는 로컬로 가입한 경우
+            if (isDuplicateEmail(email)) return mapOf("userSeq" to user.seq, "redirectUrl" to failRedirectUrl)
             else {
                 val newUser = UserVO(provider = regId, providerId = providerId, email = email)
                 insert(newUser)
-                return newUser.seq
+                return mapOf("userSeq" to user.seq, "redirectUrl" to termsRedirectUrl)
             }
         }
     }

@@ -110,6 +110,8 @@ front:
   url:
     success: "http://localhost:3000"
     fail: "http://localhost:3000/fail"
+    terms: "http://localhost:3000/terms"
+    join: "http://localhost:3000/join"
 
 # 소셜 로그인 실패시 리다이렉트 url
 
