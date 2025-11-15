@@ -591,3 +591,59 @@ COMMENT ON COLUMN PROJECT_PAGE_ACCESS_LOG.SEQ               IS '일련번호';
 COMMENT ON COLUMN PROJECT_PAGE_ACCESS_LOG.USER_SEQ          IS '사용자 일련번호';
 COMMENT ON COLUMN PROJECT_PAGE_ACCESS_LOG.CREATE_DATE       IS '최초 생성일';
 
+-------------------------- 약관 ------------------------
+CREATE TABLE TERMS
+(
+    SEQ             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    CONTENT         VARCHAR(100)        NOT NULL,
+    REQUIRED_YN     VARCHAR(1)          NOT NULL DEFAULT 'N',
+    CREATE_DATE     TIMESTAMP(0)        DEFAULT CURRENT_TIMESTAMP,
+    UPDATE_DATE     TIMESTAMP(0)
+);
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON TERMS
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
+
+-- 인덱스 결정 필요 --
+
+COMMENT ON TABLE  TERMS                     IS '약관';
+COMMENT ON COLUMN TERMS.SEQ                 IS '일련번호';
+COMMENT ON COLUMN TERMS.CONTENT             IS '약관';
+COMMENT ON COLUMN TERMS.REQUIRED_YN         IS '필수여부';
+COMMENT ON COLUMN TERMS.CREATE_DATE         IS '최초 생성일';
+COMMENT ON COLUMN TERMS.UPDATE_DATE         IS '최종 수정일';
+
+INSERT INTO TERMS (CONTENT, REQUIRED_YN) VALUES ('회원 약관에 대한 동의', 'Y');
+INSERT INTO TERMS (CONTENT, REQUIRED_YN) VALUES ('개인정보 수집 및 이용에 대한 동의', 'Y');
+INSERT INTO TERMS (CONTENT, REQUIRED_YN) VALUES ('홍보 콘텐츠 활용에 대한 동의', 'N');
+INSERT INTO TERMS (CONTENT, REQUIRED_YN) VALUES ('이메일로 마케팅 정보 수신 동의', 'N');
+
+-------------------------- 사용자 약관 이력 ------------------------
+CREATE TABLE USER_TERMS
+(
+    SEQ             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    USER_SEQ        INTEGER         NOT NULL,
+    TERMS_SEQ       INTEGER         NOT NULL,
+    AGREE_YN        VARCHAR(1)      NOT NULL,
+    CREATE_DATE     TIMESTAMP(0)        DEFAULT CURRENT_TIMESTAMP,
+    UPDATE_DATE     TIMESTAMP(0),
+
+    UNIQUE (USER_SEQ, TERMS_SEQ)
+);
+
+CREATE TRIGGER trg_set_update_date
+    BEFORE UPDATE ON USER_TERMS
+    FOR EACH ROW
+EXECUTE FUNCTION set_update_date();
+
+-- 인덱스 결정 필요 --
+
+COMMENT ON TABLE  USER_TERMS                    IS '사용자 약관 이력';
+COMMENT ON COLUMN USER_TERMS.SEQ                IS '일련번호';
+COMMENT ON COLUMN USER_TERMS.USER_SEQ           IS '사용자 일련번호';
+COMMENT ON COLUMN USER_TERMS.TERMS_SEQ          IS '약관 일련번호';
+COMMENT ON COLUMN USER_TERMS.AGREE_YN           IS '동의 여부';
+COMMENT ON COLUMN USER_TERMS.CREATE_DATE        IS '최초 생성일';
+COMMENT ON COLUMN USER_TERMS.UPDATE_DATE        IS '최종 수정일';

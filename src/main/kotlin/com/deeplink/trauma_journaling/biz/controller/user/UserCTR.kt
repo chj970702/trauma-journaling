@@ -1,8 +1,10 @@
 package com.deeplink.trauma_journaling.biz.controller.user
 
+import com.deeplink.trauma_journaling.biz.dto.request.terms.TermsRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
 import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.terms.TermsResponse
 import com.deeplink.trauma_journaling.biz.dto.response.user.LoginResponse
 import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.biz.service.user.UserSVC
@@ -55,6 +57,23 @@ class UserCTR(
         val userSeq = requireLogin(userSeq)
 
         return userSVC.changeNotiEmail(userSeq, req)
+    }
+
+    @GraphQLPayload
+    @MutationMapping
+    fun saveTerms(@Argument req: List<TermsRequest>,
+                  @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
+        val userSeq = requireLogin(userSeq)
+
+        return userSVC.saveTerms(req, userSeq)
+    }
+
+    @GraphQLPayload
+    @QueryMapping
+    fun getTerms(@ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<List<TermsResponse>> {
+        requireLogin(userSeq)
+
+        return userSVC.getTerms()
     }
 
 }

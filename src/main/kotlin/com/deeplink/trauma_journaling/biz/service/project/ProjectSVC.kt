@@ -14,10 +14,10 @@ class ProjectSVC(
 ) {
     @Transactional
     fun recordProjectPageAccess(userSeq: Int?): BaseResponse<Unit> {
-        if (userSeq == null) return BaseResponse(true, null, null)
+        if (userSeq == null) return BaseResponse(true)
 
         userDAO.insertProjectPageAccess(userSeq)
-        return BaseResponse(true, null, null)
+        return BaseResponse(true)
     }
 
     @Transactional(readOnly = true)

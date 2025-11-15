@@ -74,6 +74,39 @@
         )
     </select>
 
+    <select id="getTerms" resultType="com.deeplink.trauma_journaling.biz.dto.response.terms.TermsResponse">
+        SELECT  seq,
+                content,
+                required_yn
+        FROM    terms
+        order by seq
+    </select>
+
+    <select id="hasAnswerAllTerms" resultType="boolean">
+        SELECT
+            CASE
+                WHEN (
+                         SELECT COUNT(*)
+                         FROM   user_terms
+                         WHERE  user_seq = #{userSeq}
+                     ) = (
+                         SELECT COUNT(*)
+                         FROM   terms
+                     )
+                THEN TRUE
+                ELSE FALSE
+            END
+    </select>
+
+    <insert id="saveTerms">
+        INSERT INTO user_terms
+            (user_seq, terms_seq, agree_yn)
+        VALUES
+        <foreach collection="req" item="item" separator=",">
+            (#{userSeq}, #{item.termsSeq}, #{item.agreeYn})
+        </foreach>
+    </insert>
+
     <insert id="insert"
             parameterType="UserVO"
             useGeneratedKeys="true"
