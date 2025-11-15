@@ -13,7 +13,7 @@ interface FeelingDAO {
     fun countQuestion(): Int
     fun insertAnswer(userSeq: Int, req: FeelingAnswerRequest): Int
     fun insertResult(score: Int, moodWeather: MoodWeather, topicSeq: Int, userSeq: Int)
-    fun hasAnswerAllQuestion(userSeq: Int, topicSeq:Int): Boolean
+    fun hasAnswerAllFeelingQuestion(userSeq: Int, topicSeq:Int): Boolean
     fun getFeelingResult(userSeq: Int): FeelingResultResponse?
     fun getScoreList(list: List<FeelingQuestionOption>): List<Double>
 }

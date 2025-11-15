@@ -31,7 +31,7 @@ class FeelingSVC(
     }
 
     @Transactional(readOnly = true)
-    fun hasAnswerAllQuestion(userSeq:Int, topicSeq:Int): Boolean {
-        return feelingDAO.hasAnswerAllQuestion(userSeq, topicSeq)
+    fun hasAnswerAllFeelingQuestion(userSeq:Int, topicSeq:Int): Boolean {
+        return feelingDAO.hasAnswerAllFeelingQuestion(userSeq, topicSeq)
     }
 }

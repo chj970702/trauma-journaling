@@ -80,7 +80,7 @@
         )
     </insert>
 
-    <select id="hasAnswerAllQuestion">
+    <select id="hasAnswerAllFeelingQuestion">
         SELECT  CASE WHEN
                          (SELECT COUNT(*)
                           FROM   feeling_question_answer fqa

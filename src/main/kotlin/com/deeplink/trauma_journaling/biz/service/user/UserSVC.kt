@@ -5,7 +5,11 @@ import com.deeplink.trauma_journaling.biz.domain.user.AuthProvider
 import com.deeplink.trauma_journaling.biz.domain.user.UserVO
 import com.deeplink.trauma_journaling.biz.dto.request.user.ChangeNotiEmailRequest
 import com.deeplink.trauma_journaling.biz.dto.request.user.LocalSignupRequest
+import com.deeplink.trauma_journaling.biz.dto.response.BaseResponse
+import com.deeplink.trauma_journaling.biz.dto.response.user.LoginResponse
+import com.deeplink.trauma_journaling.biz.service.joinqa.JoinQASVC
 import com.deeplink.trauma_journaling.exception.AppException
+import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.oauth2.core.user.OAuth2User
@@ -17,7 +21,8 @@ import org.springframework.validation.annotation.Validated
 @Validated
 class UserSVC(
         private val userDAO: UserDAO,
-        private val passwordEncoder: PasswordEncoder
+        private val passwordEncoder: PasswordEncoder,
+        private val joinQASVC: JoinQASVC
 ) {
     @Transactional(readOnly = true)
     fun isDuplicateEmail(email:String?): Boolean {
@@ -25,7 +30,7 @@ class UserSVC(
     }
 
     @Transactional
-    fun signUpByLocal(@Valid req : LocalSignupRequest): Int {
+    fun signUpByLocal(@Valid req : LocalSignupRequest, session: HttpSession): BaseResponse<LoginResponse> {
         if (req.password != req.passwordConfirm) throw AppException("비밀번호가 일치하지 않습니다.")
         if (isDuplicateEmail(req.email))         throw AppException("이미 사용중인 이메일입니다.")
         if (!isValidPasswordRule(req.password))  throw AppException("비밀번호는 영문,숫자,특수기호를 모두 포함해야 합니다.")
@@ -34,17 +39,25 @@ class UserSVC(
         val encodedPassword = passwordEncoder.encode(req.password)      // 비밀번호 해싱
         val newUser = UserVO(email = req.email, password = encodedPassword, provider = AuthProvider.LOCAL.toString().lowercase())
         insert(newUser)
+        session.setAttribute("USER_SEQ", newUser.seq)
 
-        return newUser.seq
+        val result = LoginResponse(true, true)
+        return BaseResponse(true, null, result)
     }
 
     @Transactional
-    fun loginByLocal(email: String, password: String): Int {
+    fun loginByLocal(email: String, password: String, session: HttpSession): BaseResponse<LoginResponse> {
         val user = userDAO.findLocalByEmail(email) ?:          throw AppException("등록되지 않은 이메일입니다.")
         if (!passwordEncoder.matches(password, user.password)) throw AppException("비밀번호를 확인해주세요.")
 
+        val hasAnswerAllJoinQuestion = joinQASVC.hasAnswerAllJoinQuestion(user.seq)
+
         updateLastLogin(user);
-        return user.seq
+        session.setAttribute("USER_SEQ", user.seq)
+
+        // TODO 약관동의
+        val result = LoginResponse(!hasAnswerAllJoinQuestion, true)
+        return BaseResponse(true, null, result)
     }
 
     @Transactional(rollbackFor = [Exception::class])
@@ -78,8 +91,9 @@ class UserSVC(
 
 
     @Transactional
-    fun changeNotiEmail(userSeq: Int, @Valid req: ChangeNotiEmailRequest): Int {
-        return userDAO.updateNotiEmail(userSeq, req.email)
+    fun changeNotiEmail(userSeq: Int, @Valid req: ChangeNotiEmailRequest): BaseResponse<Unit> {
+        userDAO.updateNotiEmail(userSeq, req.email)
+        return BaseResponse(true, "이메일 변경이 완료되었습니다.")
     }
 
     @Transactional

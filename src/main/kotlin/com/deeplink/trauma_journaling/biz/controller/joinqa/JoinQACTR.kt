@@ -18,20 +18,17 @@ class JoinQACTR(
 ) {
 
     @QueryMapping
-    fun getJoinQuestion(): List<QuestionResponse> {
+    @GraphQLPayload
+    fun getJoinQuestion(): BaseResponse<List<QuestionResponse>> {
         return joinQASVC.getJoinQuestion()
     }
 
     @GraphQLPayload
     @MutationMapping
-    fun saveAnswer(@Argument req: List<AnswerRequest>,
+    fun saveJoinQuestionAnswer(@Argument req: List<AnswerRequest>,
                    @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val result  = joinQASVC.saveAnswer(userSeq, req)
+        return joinQASVC.saveAnswer(userSeq, req)
 
-        return if (result > 0)
-            BaseResponse(true, "정보입력 저장이 완료되었습니다.")
-        else
-            BaseResponse(false, "정보입력 저장에 실패했습니다.")
     }
 }

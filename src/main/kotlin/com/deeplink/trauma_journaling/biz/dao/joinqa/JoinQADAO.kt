@@ -9,5 +9,5 @@ interface JoinQADAO {
     fun findAll(): List<QuestionResponse>
     fun insert(userSeq:Int, req: List<AnswerRequest>): Int
     fun countQuestion(): Int
-    fun hasAnswerAllQuestion(userSeq: Int): Boolean
+    fun hasAnswerAllJoinQuestion(userSeq: Int): Boolean
 }

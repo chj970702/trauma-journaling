@@ -34,14 +34,8 @@ class UserCTR(
     @GraphQLPayload
     @MutationMapping
     fun signUpByLocal(@Argument req: LocalSignupRequest,
-                      @ContextValue("session") session: HttpSession): LoginResponse {
-        val userSeq = userSVC.signUpByLocal(req)
-        session.setAttribute("USER_SEQ", userSeq)
-
-        return if (userSeq != null)
-            LoginResponse(true, "회원가입이 완료되었습니다.", true, true)
-        else
-            LoginResponse(false, "회원가입에 실패했습니다.", true, true)
+                      @ContextValue("session") session: HttpSession): BaseResponse<LoginResponse> {
+        return  userSVC.signUpByLocal(req, session)
     }
 
     // 로컬 로그인
@@ -49,12 +43,8 @@ class UserCTR(
     @MutationMapping
     fun loginByLocal(@Argument email: String,
                      @Argument password: String,
-                     @ContextValue("session") session: HttpSession): LoginResponse {
-        val userSeq = userSVC.loginByLocal(email, password)
-        session.setAttribute("USER_SEQ", userSeq)
-        // TODO 약관동의
-        val hasAnswerAllQuestion = joinQASVC.hasAnswerAllQuestion(userSeq)
-        return LoginResponse(true, "로그인이 완료되었습니다.", !hasAnswerAllQuestion, false)
+                     @ContextValue("session") session: HttpSession): BaseResponse<LoginResponse> {
+        return userSVC.loginByLocal(email, password, session)
     }
 
     // 알림 받을 이메일 변경
@@ -63,12 +53,8 @@ class UserCTR(
     fun changeNotiEmail(@Argument req: ChangeNotiEmailRequest,
                         @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val count   = userSVC.changeNotiEmail(userSeq, req)
 
-        return if (count > 0)
-            BaseResponse(true, "이메일 변경이 완료되었습니다.")
-        else
-            BaseResponse(false, "이메일 변경에 실패했습니다.")
+        return userSVC.changeNotiEmail(userSeq, req)
     }
 
 }

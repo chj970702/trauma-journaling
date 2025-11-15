@@ -44,7 +44,7 @@
         </foreach>
     </insert>
 
-    <select id="hasAnswerAllQuestion">
+    <select id="hasAnswerAllJoinQuestion">
         SELECT  CASE WHEN
                      (SELECT COUNT(*)
                       FROM   join_question_answer

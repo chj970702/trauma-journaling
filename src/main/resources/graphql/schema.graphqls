@@ -11,17 +11,17 @@ schema {
 # Read
 type Query {
     # 정보입력 질문/옵션
-    getJoinQuestion: [QuestionResponse]
+    getJoinQuestion: QuestionResponse
     # 로그인 여부
-    isLogin: BaseOutput
+    isLogin: BaseResponse
     # 신청한 프로젝트 목록
     getWritingParticipation: [WritingResponse]
     # 마음기록 질문/옵션
     getFeelingQuestion: [FeelingQuestionResponse]
     # 마음기록 답변 여부
-    hasAnswerAllQuestion(projectSeq:Int!): BaseOutput
+    hasAnswerAllFeelingQuestion(projectSeq:Int!): BaseResponse
     # 모집중인 프로젝트 존재 여부
-    hasWritingRecruiting: BaseOutput
+    hasWritingRecruiting: BaseResponse
     # 프로젝트 신청 갯수, 나의 글 갯수, 답글 갯수
     getWritingOverview: WritingOverviewResponse
     # 메인 페이지 프로젝트 리스트
@@ -43,23 +43,23 @@ type Query {
 # Write
 type Mutation {
     # 로컬 회원가입
-    signUpByLocal(req: LocalSignUpRequest!): LoginOutput
+    signUpByLocal(req: LocalSignUpRequest!): LoginResponse
     # 로컬 로그인
-    loginByLocal(email: String!, password: String!): LoginOutput
+    loginByLocal(email: String!, password: String!): LoginResponse
     # 알림 이메일 변경
-    changeNotiEmail(req: ChangeNotiEmailRequest!): BaseOutput
+    changeNotiEmail(req: ChangeNotiEmailRequest!): BaseResponse
     # 정보입력 답변
-    saveAnswer(req: [AnswerRequest!]!): BaseOutput
+    saveJoinQuestionAnswer(req: [AnswerRequest!]!): BaseResponse
     # 글쓰기 신청
-    applyWriting(topicSeq: Int!): BaseOutput
+    applyWriting(topicSeq: Int!): BaseResponse
     # 글쓰기
-    saveWriting(content: String!, topicSeq: Int!): BaseOutput
+    saveWriting(content: String!, topicSeq: Int!): BaseResponse
     # 마음기록 답변
-    saveFeelingAnswer(req: FeelingAnswerRequest!): BaseOutput
+    saveFeelingAnswer(req: FeelingAnswerRequest!): BaseResponse
     # 오늘의 글 좋아요
     likeTodayWriting(seq: Int!): TodayWritingLikeResponse
     # 프로젝트 페이지 진입 기록 저장
-    recordProjectPageAccess: BaseOutput
+    recordProjectPageAccess: BaseResponse
 }
 
 type ProjectListResponse {
@@ -175,25 +175,34 @@ type ProjectList {
 }
 
 # Mutation 공통 응답
-type BaseOutput {
+type BaseResponse {
     result: Boolean
     message: String
 }
-# 로그인 응답 (goToJoinQA가 true 일경우 정보입력 페이지로 이동)
-type LoginOutput {
+type LoginResponse {
     result: Boolean
     message: String
+    data: Login
+}
+# 로그인 응답 (goToJoinQA가 true면 정보입력 페이지로 이동, goToAgreeTerm이 true면 약관동의 페이지로 이동)
+type Login {
     goToJoinQA: Boolean
     goToAgreeTerm: Boolean
 }
+
 # 정보입력 질문
 type QuestionResponse {
+    result: Boolean
+    message: String
+    data: [Question]
+}
+type Question {
     questionSeq: Int
     question: String
-    options: [OptionResponse]
+    options: [Option]
 }
 # 정보입력 옵션
-type OptionResponse {
+type Option {
     optionSeq: Int
     option: String
     etcYn: String

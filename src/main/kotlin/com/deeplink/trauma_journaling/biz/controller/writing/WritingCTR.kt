@@ -20,12 +20,8 @@ class WritingCTR(
     fun applyWriting(@Argument topicSeq: Int,
                      @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val result  = writingSVC.applyWriting(topicSeq, userSeq)
 
-        return if (result > 0)
-            BaseResponse(true, "글쓰기 신청이 완료되었습니다.")
-        else
-            BaseResponse(false, "글쓰기 신청에 실패했습니다.")
+        return writingSVC.applyWriting(topicSeq, userSeq)
     }
 
     @GraphQLPayload
@@ -34,12 +30,7 @@ class WritingCTR(
                     @Argument topicSeq: Int,
                     @ContextValue("userSeq", required = false) userSeq: Int?): BaseResponse<Unit> {
         val userSeq = requireLogin(userSeq)
-        val result  = writingSVC.insertWriting(content, userSeq, topicSeq)
-
-        return if (result > 0)
-            BaseResponse(true, "글쓰기가 완료되었습니다.")
-        else
-            BaseResponse(false, "글쓰기에 실패했습니다.")
+        return writingSVC.insertWriting(content, userSeq, topicSeq)
     }
 
     @QueryMapping
