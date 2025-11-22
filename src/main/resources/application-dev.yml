@@ -1,0 +1,125 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: trauma_journaling
+
+  graphql:
+    graphiql:
+      enabled: true
+  #    schema:
+  #      inspection:
+  #        enabled: false
+
+  datasource:
+    url: jdbc:postgresql://3.34.71.40:5432/postgres
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 335303980238-sf3b5986tgnobss1f0d8aoit5fu2rdu9.apps.googleusercontent.com
+            client-secret: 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
+            scope: email, profile
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            client-name: Google
+          naver:
+            client-id: 7oDJ90oy9GDbrUvpPhtb
+            client-secret: j36K8mfOqY
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            authorization-grant-type: authorization_code
+            scope: name, email
+            client-name: Naver
+          kakao:
+            client-id: e32e41fa8aeef84bc31329358f2de46b
+            client-secret: I9rWcqiQEVvlGJhFmWPIaI3aL1MJ77xe   # (활성화한 경우만)
+            client-authentication-method: client_secret_post   # 카카오는 post 방식
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            authorization-grant-type: authorization_code
+            scope: account_email
+            client-name: Kakao
+        provider:
+          naver:
+            authorization-uri: https://nid.naver.com/oauth2.0/authorize
+            token-uri: https://nid.naver.com/oauth2.0/token
+            user-info-uri: https://openapi.naver.com/v1/nid/me
+            user-name-attribute: response
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
+# GPT API KEY
+gpt:
+  api:
+    key: ${GPT_API_KEY}
+
+# RabbitMQ 설정
+mq:
+  exchange: llm.exchange
+  routingKey: llm.routingKey
+  queue: llm.job.q
+  dlx:
+    exchange: llm.dlx.exchange
+    routingKey: llm.dlx.routingKey
+  dlq: llm.dlq.q
+  retry:
+    exchange: llm.retry.exchange
+
+mybatis:
+  mapper-locations: classpath*:mybatis/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  type-aliases-package: com.deeplink.trauma_journaling.biz.domain
+
+
+# 구글 시트 API
+google:
+  sheets:
+    writing-topic:
+      spreadsheet-id: "1cL91uzbQveWdsMYmTAqKfMi9q7391V1KgRIjaZiZSXk"
+      range: "시트1!A1:F1000"   # A1 ~ F1000 까지
+    today-writing:
+      spreadsheet-id: "1WasXNOj6UY1ZU5xHYLLgcAlK_rhNYRM4CNE0I4TS-bw"
+      range: "시트1!A1:F1000"   # A1 ~ F1000 까지
+    service-account-json: "classpath:google/service-account.json"
+
+# GCP Pub/Sub
+gmail:
+  watch:
+    topic: "projects/trauma-journaling/topics/gmail-push-topic"
+  oauth:
+    client-id: "335303980238-elpmmhl2mk8rdp4qi0fcsvsl63r7fgha.apps.googleusercontent.com"
+    client-secret: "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"
+    refresh-token: "1//04Q6PDSD6fiXbCgYIARAAGAQSNwF-L9IrtuQW50pd3-YRdZxdDQyLbjH492H9hzAgCxwTJVUaV7zK-omXsJqDpcKYv7jAYf_NpsU"
+
+# 소셜 로그인 리다이렉트 url
+front:
+  url:
+    success: "http://localhost:3000"
+    fail: "http://localhost:3000/fail"
+    terms: "http://localhost:3000/terms"
+    join: "http://localhost:3000/join"
+
+# 소셜 로그인 실패시 리다이렉트 url
+
+# Slack Notification
+slack:
+  botToken: xoxb-9344653053029-9664356044657-zOwx3HPFLd9tU6OxXTKvuGqh # Slack Bot User OAuth Token
+  channel:  C09K7FE7KRR                                               # 업로드 채널 ID
+
+app:
+  export:
+    tmpDir: /tmp/exports       # 임시 CSV 저장 경로

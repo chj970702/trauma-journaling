@@ -64,7 +64,7 @@ spring:
 # GPT API KEY
 gpt:
   api:
-    key: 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
+    key: ${GPT_API_KEY}
 
 # RabbitMQ 설정
 mq:
