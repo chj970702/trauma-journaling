@@ -6,6 +6,7 @@
         <id     column="option_seq"     property="optionSeq"    javaType="int"/>
         <result column="option"         property="option"       javaType="string"/>
         <result column="etc_yn"         property="etcYn"        javaType="string"/>
+        <result column="group_seq"      property="groupSeq"     javaType="int"/>
     </resultMap>
     <resultMap id="Question" type="com.deeplink.trauma_journaling.biz.dto.response.joinqa.QuestionResponse">
         <id     column="question_seq"   property="questionSeq"  javaType="int"/>
@@ -25,10 +26,11 @@
                 q.question,
                 o.seq       option_seq,
                 o.option,
-                o.etc_yn
+                o.etc_yn,
+                o.group_seq
         FROM join_question q
             JOIN join_question_option o ON o.question_seq = q.seq
-        ORDER BY q.seq, o.seq
+        ORDER BY q.seq, o.group_seq desc, o.seq
     </select>
 
     <insert id="insert">

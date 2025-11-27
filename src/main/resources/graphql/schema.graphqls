@@ -221,6 +221,7 @@ type Option {
     optionSeq: Int
     option: String
     etcYn: String
+    groupSeq: Int
 }
 # 마음기록 질문
 type FeelingQuestionResponse {
